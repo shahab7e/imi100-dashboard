@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نمایه شرکت IMI-100</title>
+<meta name="claude:search" content="A Persian right-to-left company profile dashboard for the IMI-100 ranking of Iran's 500 largest companies. KPI cards with mini charts, a filter row and a master-detail panel listing all 33 IMI indicators with ranks, plus profitability, growth and industry-group views and a detail drawer per indicator. Calm indigo-and-navy finance dashboard in the w_Epsilon typeface, light by default with a dark switch; company figures are sample data.">
+<script>try{if(localStorage.getItem('imi-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style>
+/* Design system: FINNOVA-style finance dashboard (user's reference) under the project's dashboard-design rules.
+   Tokens: lavender-grey page, white cards, one indigo accent for "this company", navy for nav and the list panel,
+   greys for rival and others, green/red only on deltas, amber only for "below median".
+   Type: w_Epsilon 400/600/700, 14px base. Motion: tab pill slide, chart morphs, detail swap, drawer; nothing loops.
+   Deviation from the skill: subtitles carry short fact lists (company facts), never sentences. */
+@font-face{font-family:'w_Epsilon';src:local('w_Epsilon'),url(fonts/w_Epsilon-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'w_Epsilon';src:local('w_Epsilon Semi Bold'),url(fonts/w_Epsilon-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'w_Epsilon';src:local('w_Epsilon Bold'),url(fonts/w_Epsilon-700.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:light;--page:#f1f4f9;--card:#fff;--soft:#f4f6fa;--soft2:#e9edf4;--line:rgba(16,32,64,.08);--line2:rgba(16,32,64,.15);--ink:#0f1a2a;--ink2:#3f4b5e;--muted:#64708a;--acc:#2563eb;--acc2:#3b82f6;--accT:rgba(37,99,235,.09);--navy:#0f1b33;--navy2:#182642;--navy3:#213357;--g1:#d0d7e2;--g2:#8794a9;--t1:#8fb3f7;--t2:#d6e4fd;--up:#25a244;--dn:#c1121f;--warn:#a96300;--warnT:rgba(231,153,32,.15);--sh:0 1px 2px rgba(15,26,42,.04),0 2px 8px -4px rgba(15,26,42,.06);--pop:0 24px 56px -20px rgba(15,26,42,.32),0 0 0 1px rgba(15,26,42,.06)}
+.dark{color-scheme:dark;--page:#0a101b;--card:#121a28;--soft:#182233;--soft2:#202c40;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--ink:#eef3fa;--ink2:#c2cad8;--muted:#8e9aae;--acc:#4b8bff;--acc2:#6aa2ff;--accT:rgba(75,139,255,.16);--navy:#13203a;--navy2:#1c2b4a;--navy3:#253a62;--g1:#33415a;--g2:#8794ab;--t1:#3d6fd6;--t2:#21406f;--up:#34b856;--dn:#e5383b;--warn:#f2a73b;--warnT:rgba(242,167,59,.16);--sh:0 1px 2px rgba(0,0,0,.4);--pop:0 24px 56px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 14px/1.6 'w_Epsilon',Tahoma,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .4s,color .4s}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex:none}
+[data-ic]{display:inline-grid;place-items:center}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(16px,2.4vw)}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);transition:background-color .4s,box-shadow .3s}
+.top.scrolled{box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;gap:12px;height:78px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;line-height:1.25;flex:none}
+.logo{height:44px;display:grid;place-items:center;flex:none;color:var(--acc)}
+.logo svg{height:44px;width:auto;display:block;fill:currentColor}
+.brand b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:right}
+.brand small{display:block;font-size:13px;color:var(--muted)}
+.yearbox{flex:none;height:44px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;transition:background-color .4s}
+.pillnav{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--navy);flex:none}
+.pillnav a{position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;color:rgba(255,255,255,.68);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .25s}
+.pillnav a:hover,.pillnav a.on{color:#fff}
+.pind{position:absolute;top:5px;left:0;height:38px;width:0;border-radius:999px;background:linear-gradient(180deg,var(--acc2),var(--acc));box-shadow:0 8px 18px -8px rgba(37,99,235,.8)}
+.pillnav.ready .pind{transition:transform .45s cubic-bezier(.3,1.2,.4,1),width .45s cubic-bezier(.3,1.2,.4,1)}
+.tools{display:flex;align-items:center;gap:8px;margin-inline-start:auto;flex:none}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);position:relative;flex:none;transition:background-color .4s,border-color .2s,transform .15s}
+.ib:hover{border-color:var(--line2)}
+.ib:active{transform:scale(.95)}
+.ib .sun{display:none}
+.dark .ib .sun{display:grid}
+.dark .ib .moon{display:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:#e4ebf7;color:#2c4372;flex:none}
+.dark .av{background:#26375a;color:#c9d8f5}
+.av.me,.dark .av.me{background:var(--acc);color:#fff}
+.me{padding:0;border:0;background:none;border-radius:50%}
+.menu-btn{display:none}
+@media(max-width:1080px){.pillnav{display:none}.menu-btn{display:grid}}
+@media(max-width:560px){.brand>span,.yearbox,#dataBtn{display:none}.bar{gap:8px;height:68px}.tools{gap:6px}.ib,.av.me{width:42px;height:42px}}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 22px}
+h1{font-size:clamp(26px,2.6vw,34px);font-weight:700;line-height:1.3;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ph-a{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;transition:background-color .2s,transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--acc);border-color:transparent;color:#fff;box-shadow:0 10px 22px -10px rgba(37,99,235,.75)}
+.btn.pri:hover{background:var(--acc2)}
+.sample{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;cursor:help;transition:background-color .4s}
+.sample i{width:7px;height:7px;border-radius:50%;background:#e7a03a}
+.view{display:none}
+.view.on{display:block}
+.view.on .card,.view.on .mdp{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);transition:background-color .4s,border-color .4s}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpi{padding:20px 20px 0;display:flex;flex-direction:column;min-height:236px;overflow:hidden}
+.k-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.k-l{font-size:14px;color:var(--ink2);font-weight:600}
+.k-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--acc);text-decoration:none;flex:none;transition:background-color .2s}
+a.k-ic:hover{background:var(--soft)}
+.k-v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:12px}
+.k-v b{font-size:30px;font-weight:600;line-height:1.25;white-space:nowrap}
+.k-v .u{font-size:13px;color:var(--muted)}
+.chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;white-space:nowrap}
+.k-d{font-size:13px;color:var(--muted);margin-top:2px;display:flex;gap:6px;align-items:center;min-height:22px}
+.up{color:var(--up);font-weight:600}
+.neg{color:var(--dn)}
+.k-ic.gr{color:var(--up)}
+.sw.up{background:var(--up)}
+#fltO [data-dd="fam"]{display:none}
+.dn{color:var(--dn);font-weight:600}
+.k-c{margin-top:auto;height:106px;position:relative}
+.k-c svg{width:100%;height:100%;display:block;overflow:visible}
+.mb .p{fill:var(--t2);transition:fill .4s}
+.mb rect{transform-box:fill-box;transform-origin:50% 100%;animation:gy .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--j,0)*55ms)}
+.mb text{fill:var(--muted);font-size:13px;font-family:inherit}
+.mb rect:hover{filter:brightness(.92)}
+@keyframes gy{from{transform:scaleY(0)}}
+.ml .ln{fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s .1s cubic-bezier(.4,0,.2,1) forwards}
+.ml .ar{opacity:0;animation:fade .7s .5s forwards}
+.ml circle{fill:var(--card);stroke:var(--acc);stroke-width:2;opacity:0;animation:fade .3s both;animation-delay:calc(.25s + var(--j,0)*.12s);transition:fill .4s}
+.ml circle.last{fill:var(--acc)}
+.na *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+.tick{position:relative;height:8px;border-radius:4px;background:var(--soft2);margin:20px 0 10px}
+.tick .rg{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--accT);transition:inset-inline-start .7s cubic-bezier(.3,1,.4,1),width .7s cubic-bezier(.3,1,.4,1)}
+.tick .vl{position:absolute;top:0;bottom:0;inset-inline-start:0;width:0;border-radius:4px;background:var(--acc);transition:width .8s cubic-bezier(.3,1,.4,1)}
+.tick .md{position:absolute;top:-6px;width:2px;height:20px;border-radius:1px;background:var(--ink);transform:translateX(50%);transition:inset-inline-start .8s cubic-bezier(.3,1,.4,1)}
+.tick .mk{position:absolute;top:-6px;width:2px;height:20px;border-radius:1px;background:var(--warn);transform:translateX(50%)}
+.k-f{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);padding-bottom:20px;margin-top:auto}
+.k-f b{color:var(--ink);font-weight:600}
+.rk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.rkc{background:var(--soft);border-radius:16px 16px 0 0;padding:12px 12px 14px;height:82px;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .4s,height .4s}
+.rkc.best{height:98px;background:linear-gradient(180deg,var(--acc2),var(--acc));color:#fff}
+.rkc span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkc.best span{color:rgba(255,255,255,.82)}
+.rkc b{font-size:19px;font-weight:600}
+.cap3{font-size:13px;color:var(--muted);margin:auto 0 8px}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 0}
+.fl-lead{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-inline-end:6px;white-space:nowrap}
+.fl-lead b{min-width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.dd{height:46px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap;transition:border-color .2s,background-color .4s}
+.dd:hover{border-color:var(--line2)}
+.dd-l{color:var(--muted)}
+.dd-v{font-weight:600;max-width:12em;overflow:hidden;text-overflow:ellipsis}
+.dd svg{color:var(--muted)}
+.find{flex:1 1 220px;max-width:360px;cursor:text;justify-content:space-between}
+.find input{border:0;outline:0;background:none;width:100%;font-size:16px;padding:0}
+.find input::placeholder{color:var(--muted)}
+.mdp{position:relative;background:var(--navy);border-radius:30px;padding:26px 22px 22px;color:#fff;margin-top:42px;transition:background-color .4s}
+.md-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:16px}
+.md-head h2{font-size:17px;font-weight:600;margin:0}
+.seg3{position:absolute;top:-25px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--card);box-shadow:var(--pop);z-index:2;transition:background-color .4s}
+.seg3 button{height:40px;padding:0 14px;border-radius:999px;border:0;background:none;font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:8px;white-space:nowrap;transition:background-color .25s,color .25s}
+.seg3 em{font-style:normal;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:var(--soft2);display:grid;place-items:center;font-size:13px;color:var(--ink)}
+.seg3 button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg3 button[aria-pressed=true] em{background:#fff;color:var(--acc)}
+.md-tools{display:flex;gap:8px}
+.ib.dk{background:transparent;border-color:rgba(255,255,255,.16);color:#fff}
+.md-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media(max-width:1000px){.md-body{grid-template-columns:minmax(0,1fr)}}
+.md-list{display:flex;flex-direction:column;gap:8px;max-height:428px;overflow:auto;padding-inline-end:6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.mrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:start;border:0;background:var(--navy2);color:#fff;border-radius:16px;padding:9px 12px;flex:none;transition:background-color .2s}
+.mrow:hover{background:var(--navy3)}
+.mrow[aria-selected=true]{background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 12px 24px -14px rgba(37,99,235,.95)}
+.mi{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);display:grid;place-items:center;color:rgba(255,255,255,.86)}
+.mrow[aria-selected=true] .mi{background:rgba(255,255,255,.16)}
+.mt b{display:block;font-size:14px;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{display:block;font-size:13px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow[aria-selected=true] .mt small{color:rgba(255,255,255,.78)}
+.mp{height:28px;padding:0 10px;border-radius:999px;font-size:13px;display:inline-flex;align-items:center;background:rgba(255,255,255,.08);color:rgba(255,255,255,.82);white-space:nowrap}
+.mp.warn{background:#c1121f;color:#fff}
+.mrow[aria-selected=true] .mp{background:#fff;color:var(--acc)}
+.mrow[aria-selected=true] .mp.warn{background:#c1121f;color:#fff}
+.mv.loss .vv{background:#c1121f;color:#fff;border-radius:8px;padding:0 6px}
+.mv{font-size:15px;font-weight:600;white-space:nowrap;min-width:5.6em;text-align:end;line-height:1.35}
+.mv small{display:block;font-size:13px;font-weight:400;color:rgba(255,255,255,.55)}
+.mrow[aria-selected=true] .mv small{color:rgba(255,255,255,.78)}
+.md-side{display:flex;flex-direction:column;min-height:0}
+.dchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:10px}
+.dchips::-webkit-scrollbar{display:none}
+.dchip{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.82);font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background-color .2s,color .2s}
+.dchip:hover{background:rgba(255,255,255,.07)}
+.dchip[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f1a2a;font-weight:600}
+.dchip em{font-style:normal;opacity:.65}
+.prow{grid-template-columns:30px 40px minmax(0,1fr) auto auto}
+.rkb{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:13px;font-weight:600}
+.mrow[aria-selected=true] .rkb{background:rgba(255,255,255,.2)}
+.mrow.mine{background:transparent;border:1.5px dashed rgba(255,255,255,.24);cursor:default}
+.msep{font-size:13px;color:rgba(255,255,255,.5);margin:8px 4px 0}
+.md-list.sim{gap:10px}
+.md-list.nolim{max-height:none;overflow:visible}
+.srow{background:var(--navy2);border-radius:16px;padding:12px 14px 10px;flex:none}
+.sr-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sr-h label{font-size:14px;font-weight:600}
+.sr-h b{font-size:13px;font-weight:600;background:rgba(255,255,255,.1);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.sr-f{font-size:13px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:4px 0;cursor:pointer}
+.rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:5px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform .15s}
+.rng:active::-webkit-slider-thumb{transform:scale(1.12)}
+.rng::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
+.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:5px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.rng:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:8px}
+.det-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lgw{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.82);align-self:center;justify-content:flex-end;grid-column:span 2}
+.lgw>span{display:inline-flex;align-items:center;gap:6px}
+.lgw i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.lgw .w1{background:#fff}.lgw .w2{background:#a9c6ff}.lgw .w3{height:0;border-top:2px dashed rgba(255,255,255,.65)}
+.gup,.gdn{display:inline-block;border-radius:999px;padding:0 8px;color:#fff;font-weight:600;line-height:1.6}
+.gup{background:#25a244}.gdn{background:#c1121f}
+.det .neg{background:#c1121f;color:#fff;border-radius:10px;padding:0 8px}
+.arw{opacity:.65;margin:0 6px;font-weight:400}
+.sm-big b{font-size:26px;font-weight:700}
+.h2h{display:flex;flex-direction:column;gap:2px}
+.h2r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:7px 10px;border-radius:12px}
+.h2r:nth-child(even){background:rgba(255,255,255,.06)}
+.h2hh{font-size:13px;color:rgba(255,255,255,.78);padding-block:2px}
+.h2hh>span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2hh .av{width:24px;height:24px;font-size:13px}
+.hn{font-size:13px;color:rgba(255,255,255,.85)}
+.hv{display:flex;flex-direction:column;gap:5px}
+.hv b{font-size:15px;font-weight:600;white-space:nowrap;opacity:.72;align-self:flex-start}
+.hv.win b{opacity:1}
+.hv i{display:block;height:4px;border-radius:2px;background:#fff;opacity:.5;transition:width .6s cubic-bezier(.3,1,.4,1)}
+.hv.win i{opacity:1}
+.hv.p i{background:#a9c6ff}
+.wbtn[disabled]{opacity:.65;cursor:default}
+@media(max-width:600px){.seg3 button{padding:0 9px;font-size:13px}.seg3 em{display:none}.lgw{grid-column:1/-1;justify-content:flex-start}.det-cards.three{grid-template-columns:minmax(0,1fr)}}
+.md-empty{color:rgba(255,255,255,.6);text-align:center;padding:40px 0;margin:0}
+@media(max-width:600px){.mrow{grid-template-columns:minmax(0,1fr) auto}.mi,.mp{display:none}}
+.md-det{border-radius:24px;padding:22px;background:radial-gradient(130% 120% at 100% 0%,var(--acc2) 0%,var(--acc) 48%,#1741b8 100%);min-height:470px;display:flex}
+.dark .md-det{background:radial-gradient(130% 120% at 100% 0%,#3a78ef 0%,#2457c9 48%,#14306f 100%)}
+.det{display:flex;flex-direction:column;gap:18px;width:100%}
+.swap{animation:swap .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}}
+.cap{display:block;font-size:13px;color:rgba(255,255,255,.72)}
+.det-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.det-top h3{margin:4px 0 0;font-size:24px;font-weight:700;line-height:1.4;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wp{font-size:13px;font-weight:600;height:28px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.17);display:inline-flex;align-items:center;white-space:nowrap}
+.wp.warn{background:#c1121f;color:#fff}
+.dcol b{display:block;font-size:15px;font-weight:600;margin-top:6px;line-height:1.4}
+.who{display:flex;align-items:center;gap:8px;margin-top:6px}
+.who .av{width:34px;height:34px;font-size:14px;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.who b{margin:0;font-size:14px}
+.who small{display:block;font-size:13px;color:rgba(255,255,255,.75)}
+.det-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.glass{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;min-height:122px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.glass b{font-size:22px;font-weight:600;white-space:nowrap}
+.glass small{font-size:13px;color:rgba(255,255,255,.78)}
+.glass.dash{background:transparent;border:1.5px dashed rgba(255,255,255,.34)}
+.dspark{height:64px}
+.dspark svg{width:100%;height:100%;display:block;overflow:visible}
+.det-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:16px;align-items:end;border-top:1px solid rgba(255,255,255,.17);padding-top:16px;margin-top:auto}
+.det-foot b{display:block;font-size:21px;font-weight:600;margin-top:2px;white-space:nowrap}
+.det-foot b small{font-size:13px;font-weight:400;color:rgba(255,255,255,.72)}
+.det-act{display:flex;gap:8px}
+.cbtn{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:transparent;color:#fff;display:grid;place-items:center;transition:background-color .2s}
+.cbtn:hover{background:rgba(255,255,255,.1)}
+.wbtn{height:46px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:#14142a;font-weight:600;white-space:nowrap;transition:transform .15s}
+.wbtn:active{transform:scale(.97)}
+@media(max-width:760px){.det-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dt-main{grid-column:1/-1}.det-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.det-foot{grid-template-columns:repeat(3,minmax(0,1fr))}.det-act{grid-column:1/-1}}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:16px}
+.c5{grid-column:span 5}.c7{grid-column:span 7}.c12{grid-column:1/-1}
+@media(max-width:1100px){.c5,.c7{grid-column:1/-1}}
+.col{display:flex;flex-direction:column;gap:16px}
+.panel{padding:22px}
+.p-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;min-height:32px}
+.p-h h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+.info{width:28px;height:28px;border-radius:50%;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;padding:0}
+.info:hover{background:var(--soft);color:var(--ink)}
+.lg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--acc)}
+.sw.g2{background:var(--g2)}.sw.g1{background:var(--g1)}.sw.t1{background:var(--t1)}.sw.t2{background:var(--t2)}
+.sw.dash{height:0;width:16px;border-radius:0;background:none;border-top:2px dashed var(--muted)}
+.ec{position:relative;width:100%;height:320px}
+.ec.load{border-radius:16px;background:linear-gradient(100deg,var(--soft) 30%,var(--soft2) 45%,var(--soft) 60%);background-size:300% 100%;animation:shim 1.5s ease-in-out infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+.ec.fail{display:grid;place-items:center;color:var(--muted);animation:none}
+.seg{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line);flex-wrap:wrap;transition:background-color .4s}
+.seg button{height:34px;padding:0 12px;border-radius:999px;border:0;background:none;font-size:13px;color:var(--ink2);white-space:nowrap;transition:background-color .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--sh)}
+.dps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:22px 24px}
+.dpc{display:flex;flex-direction:column;gap:2px}
+.dpc .l{font-size:13px;color:var(--muted)}
+.dpc b{font-size:26px;font-weight:600;line-height:1.3;white-space:nowrap}
+.dpc small{font-size:13px;color:var(--muted);white-space:nowrap}
+.dpc.res b{color:var(--acc)}
+.dpo{width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--muted);font-size:17px;font-weight:600}
+@media(max-width:980px){.dps{grid-template-columns:repeat(2,minmax(0,1fr))}.dpo{display:none}}
+.skw{position:relative;height:380px}
+.skw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.skw.in svg{animation:reveal 1.2s cubic-bezier(.45,0,.2,1) both}
+@keyframes reveal{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.rib{transition:fill-opacity .25s}
+.skw:hover .rib{fill-opacity:.18}
+.skw .rib:hover{fill-opacity:.55}
+.nls{position:absolute;inset:0;pointer-events:none}
+.nl{position:absolute;transform:translateY(-50%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;font-size:13px;line-height:1.45;box-shadow:var(--sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .4s}
+.nl b{display:block;font-size:15px;font-weight:600}
+.nl i{font-style:normal;font-size:13px;color:var(--ink2);background:var(--soft2);border-radius:7px;padding:0 6px;margin-inline-start:6px;font-weight:600}
+.colh{position:absolute;top:0;font-size:13px;color:var(--muted);white-space:nowrap}
+.skw.in .nl,.skw.in .colh{opacity:0;animation:fade .5s .8s forwards}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th{font-size:13px;font-weight:400;color:var(--muted);text-align:start;padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.sc tr.fam td{background:var(--soft);font-size:13px;font-weight:600;color:var(--ink2);padding:8px 12px;transition:background-color .4s}
+.sc tr.row{cursor:pointer;transition:background-color .15s}
+.sc tr.row:hover td{background:var(--accT)}
+.sc .nm{font-weight:600;white-space:normal;min-width:11em}
+.sc .nm small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.num{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--ink2)}
+.pill.up{background:color-mix(in srgb,var(--up) 11%,transparent);color:var(--up)}
+.pill.dn{background:color-mix(in srgb,var(--dn) 11%,transparent);color:var(--dn)}
+.pill.warn{background:var(--warnT);color:var(--warn)}
+.rk{display:inline-flex;align-items:center;gap:6px}
+.rk b{min-width:32px;height:26px;border-radius:8px;background:var(--soft2);display:inline-grid;place-items:center;font-weight:600;padding:0 6px}
+.rd{font-size:13px;font-weight:600}
+.rd.up{color:var(--up)}.rd.dn{color:var(--dn)}
+.bul{position:relative;height:22px;min-width:150px}
+.bul .tr{position:absolute;inset-inline:0;top:9px;height:4px;border-radius:2px;background:var(--soft2)}
+.bul .rg{position:absolute;top:8px;height:6px;border-radius:3px;background:var(--accT);transition:inset-inline-start .7s cubic-bezier(.3,1,.4,1),width .7s cubic-bezier(.3,1,.4,1)}
+.bul .md{position:absolute;top:2px;width:2px;height:18px;border-radius:1px;background:var(--ink2);transform:translateX(50%);transition:inset-inline-start .7s cubic-bezier(.3,1,.4,1)}
+.bul .dt{position:absolute;top:4px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(50%);transition:inset-inline-start .7s cubic-bezier(.3,1.2,.4,1)}
+.bul .dt.p{background:var(--g2);width:10px;height:10px;top:6px}
+.bul.na>*{opacity:0}
+.st td:first-child{font-weight:600}
+.foot{margin:32px auto 40px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:inherit}
+.menu{position:fixed;z-index:50;width:320px;max-width:calc(100vw - 16px);max-height:min(470px,72vh);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--pop);padding:8px;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top;transition:opacity .18s,transform .25s cubic-bezier(.3,1.25,.4,1),visibility .18s}
+.menu.on{opacity:1;visibility:visible;transform:none}
+.mq{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin-bottom:6px;border-radius:12px;background:var(--soft);color:var(--muted)}
+.mq input{border:0;outline:0;background:none;width:100%;font-size:16px;color:var(--ink)}
+.mh{font-size:13px;color:var(--muted);padding:6px 10px 8px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:start;padding:7px 9px;border-radius:12px;min-height:48px;font-size:14px;transition:background-color .15s}
+.opt:hover{background:var(--soft)}
+.opt .av{width:34px;height:34px;font-size:14px}
+.opt .t{flex:1;line-height:1.4}
+.opt .t small{display:block;color:var(--muted);font-size:13px}
+.opt[aria-selected=true]{font-weight:600}
+.opt[aria-selected=true]::after{content:"✓";color:var(--acc);font-weight:700}
+.opt .oi{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--acc);flex:none}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vgrid .opt{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:76px;font-size:13px}
+.vgrid .opt::after{display:none}
+.vgrid .opt[aria-selected=true]{background:var(--accT);color:var(--acc)}
+.ov{position:fixed;inset:0;z-index:60;display:grid;place-items:start center;padding:11vh 12px 0;background:rgba(10,10,20,.42);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.ov.on{opacity:1;visibility:visible}
+.box{width:min(620px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--pop);overflow:hidden;transform:translateY(-10px) scale(.98);transition:transform .3s cubic-bezier(.3,1.25,.4,1)}
+.ov.on .box{transform:none}
+.pal-in{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);color:var(--muted)}
+.pal-in input{border:0;background:none;outline:0;width:100%;font-size:17px;color:var(--ink)}
+#palL{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+.po{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;cursor:pointer}
+.po.hl{background:var(--accT)}
+.po .pt{font-size:13px;color:var(--muted);background:var(--soft);border-radius:8px;padding:0 8px;flex:none}
+.po .pn{font-weight:600}
+.po small{margin-inline-start:auto;color:var(--muted);font-size:13px}
+.pe{padding:18px;color:var(--muted);text-align:center}
+.pal-ft{display:flex;gap:18px;flex-wrap:wrap;padding:10px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.dbox{padding:22px}
+.dbox h2{font-size:18px;margin:0 0 4px}
+.dbox p{margin:0 0 12px;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:260px;font:13px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);color:var(--ink)}
+.row-b{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#err{font-size:13px}
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(10,10,20,.36);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;z-index:41;width:min(520px,100%);background:var(--card);transform:translateX(-104%);transition:transform .45s cubic-bezier(.3,1,.3,1),background-color .4s;overflow-y:auto;padding:24px;box-shadow:var(--pop);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dwh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.dwh h2{font-size:22px;font-weight:700;margin:2px 0 0}
+.dwf{font-size:13px;color:var(--acc);font-weight:600}
+.dwd{color:var(--muted);font-size:13px;margin:0 0 16px}
+.dwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.dwk div{background:var(--soft);border-radius:16px;padding:10px 12px;font-size:13px;color:var(--muted);transition:background-color .4s}
+.dwk b{display:block;font-size:17px;color:var(--ink);font-weight:600;white-space:nowrap}
+.drawer h3{font-size:14px;font-weight:600;margin:20px 0 8px}
+.strip{position:relative;height:50px;margin:4px 10px 6px}
+.strip .tr{position:absolute;inset-inline:0;top:20px;height:6px;border-radius:3px;background:var(--soft2)}
+.strip .d{position:absolute;top:16px;width:14px;height:14px;border-radius:50%;background:var(--g1);border:2px solid var(--card);transform:translateX(50%)}
+.strip .d.p{background:var(--g2);z-index:2}
+.strip .d.m{background:var(--acc);z-index:3;width:18px;height:18px;top:14px}
+.strip .nmk{position:absolute;top:36px;font-size:13px;font-weight:600;white-space:nowrap;transform:translateX(50%)}
+.strip .nmk.p{top:-6px;color:var(--muted);font-weight:400}
+.dist .dtr{position:relative;height:30px;margin:4px 10px}
+.dist .w{position:absolute;top:14px;height:2px;background:var(--g2)}
+.dist .bx{position:absolute;top:6px;height:18px;border-radius:6px;background:var(--accT);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.dist .ml{position:absolute;top:4px;width:2px;height:22px;background:var(--ink);transform:translateX(50%)}
+.dist .mk{position:absolute;top:5px;width:18px;height:18px;border-radius:50%;background:var(--acc);border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3);transform:translateX(50%)}
+.dlab{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.src{font-size:13px;color:var(--muted);margin-top:14px}
+#tip{position:fixed;z-index:70;pointer-events:none;background:#0f1b33;color:#fff;font-size:13px;line-height:1.65;padding:8px 12px;border-radius:12px;max-width:290px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;left:0;top:0;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+#tip.on{opacity:1;transform:none}
+#toast{position:fixed;z-index:70;bottom:24px;left:50%;transform:translate(-50%,16px);background:#0f1b33;color:#fff;font-size:14px;padding:10px 18px;border-radius:999px;box-shadow:0 14px 34px -12px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.3,.4,1)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.kpi[data-ind]{cursor:pointer;transition:background-color .4s,border-color .2s,box-shadow .25s,transform .25s}
+.kpi[data-ind]:hover{border-color:var(--line2);box-shadow:0 16px 34px -18px rgba(15,26,42,.35);transform:translateY(-2px)}
+.k-c svg:hover rect{opacity:.45}
+.k-c svg rect:hover{opacity:1}
+.ml circle{transition:r .15s}
+.ml circle:hover{r:6}
+.rib[data-ind]{cursor:pointer}
+[data-tog]{cursor:pointer;user-select:none;transition:opacity .2s}
+[data-tog].off{opacity:.4;text-decoration:line-through}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.ml .ln{stroke-dashoffset:0}.ml circle,.ml .ar,.skw.in .nl,.skw.in .colh{opacity:1}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#overview" aria-label="IMI-100">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 87.33 239.37"><path d="M15.58,239.37c-.17-1.26.22-2.48.89-3.53.55-.86,2.850-2.07,3.79-2.21,1.76-.26,3.54-.06,5.46-.5.18-.04.13-.41.34-.47,5.28-1.4,6.15-6.1,6.77-11.16,1.06-8.59.31-15.13-.94-23.52-.96-6.48-1.45-11.36-1.45-17.96,0-1.64-.02-3.29,0-4.93-1.3.36-2.46-.32-3.49-.47-.77-.11-1.62.1-2.37-.03s-1.58-.83-2.650-.47c-.52-.49.21-.43.37-.65,4.36-6.07,9.26-11.92,13.88-17.76.95-1.21,1.86-2.79,2.91-3.94.36-.39.6-.83,1.17-.67l10.55,26.5c.07.49-.02.31-.35.35-1.51.21-4.65-.68-6.25-.95-.57-.09-1.2,0-1.77,0,.02.87-.41,1.66-.49,2.51-.27,2.95.03,7.31.53,10.25.03.15.37,1.32.43,1.47.33.84,1.34-1.46,1.44-1.59,8.1-10.55,14.28-19.23,12.93-33.64-.13-1.34-.83-3.03-.97-4.42-.47-.47-6.57,1.75-7.66,1.9l5.75-25.9,18.92,18.23c.21.33.07.32-.18.46-1.04.6-1.11.29-2.05.5-.07.02-.55.3-1.22.49-1.13.32-2.29.77-3.48.96-.35.99.28,1.83.41,2.56,3.89,22.87-6.6,35.67-19.61,51.91-.48.6-1.62,1.21-1.64,2,.35,1.56.51,3.15.76,4.73.42,2.66,1.12,5.52,1.36,8.23.51,5.74-.85,11.58,5.34,14.51,3.020,1.43,3.98.97,7.02,1.42,1.17.17,3.45,1.61,4.04,2.69.43.8.79,2.16.89,3.06H15.58Z"/><path d="M47.31,38.3c.37.31,1.06,1.35,1.42,1.84,3.26,4.53,6.33,9.43,9.6,14,.37.52,4.17,4.99,3.74,5.37-2.4.58-4.82.29-7.18.97l-.51,5.13c-1.69,10.41-5.55,14.66-11.48,22.86-.27.37-1.35,2.59-1.48,2.66-.22.13-.71-.03-1.1.11-.05.02-.43.64-.65.79-2.28,1.6-4.52,3.31-6.74,4.99-.43.33-3.46,3.28-3.94,2.78.21-.89-.75-1.66-.91-2.35-.05-.24.38-2.8.48-3.23,2.48-10.6,12.18-16.73,14.74-27.21.39-1.59.45-3.4.77-5-.24-1.1-.89-.19-1.56-.11-1.07.13-2.34-.14-3.36,0-.78.11-1.57.91-2.5.37.45-.3.39-.81.57-1.23,3.04-6.83,5.98-13.96,8.99-20.9.24-.55.28-1.33.63-1.96s.31,0,.45.12Z"/><path d="M39.93,113.14c-.98,1.72-2.95,3.78-4.12,5.46-2.81,4.02-5.48,8.14-8.25,12.2-.32.46-1.22,1.26-1.43,1.74-.2.44.2.31.35.36,1.39.46,2.48.6,3.96.48-.25,2.49-1.14,5.12-1.41,7.58-.21,1.86-.43,5.12-.41,6.97.03,3.21.79,6.54,1.85,9.56,0,.37-.76.71-.97,1.020-1.48,2.1-3.32,4.14-4.79,6.24-.58.83-.73,2.38-1.99.47-6.99-10.58-4.14-28.73-.83-40.27.83-2.91,2.17-5.72,2.83-8.69-.82-.58-1.81-.72-2.69-1.11-.36-.16-1.23-.74-1.59-.9-.32-.15-2.95-.72-2.44-1.46l20.61-15.83c.09.62.38,1.2.46,1.82.45,3.65.67,7.36.99,11,.14,1.6.83,1.76-.1,3.39Z"/><path d="M54.74,70.93c5.83,6.02,11.91,11.77,17.87,17.72-.67.76-1.52.44-2.23.6-.12.03-1.89.92-2.01.95-.41.1-2.54.38-2.73.63-.06.21-.18.43-.15.66.13.92.75,2.5.88,3.41,1.39,9.22-.87,17.47-5.73,24.75-.37.56-2.74,4.06-3.030,4.14-.93.24-1.06-1.64-1.32-2.21-1.17-2.5-2.3-5.06-3.35-7.68-.09-.22-.45-.2-.47-.33-.05-.4,1.9-3.7,2.21-4.49,1.74-4.37,2.13-9.49,1.03-14.08-.48-2.03-2.73-.38-4.09,0-.84.23-1.92.34-2.81.54-.21.05-.57.53-.65.43l5.75-25.9c.41.11.55.58.82.86Z"/><path d="M66.27,56.28c6.62,4.77,13.96,8.93,20.33,13.72.17.13,1.22.09.44.54-.37.22-1.09.41-1.29.52-.78.43-1.54.97-2.32,1.39-.85.45-2.67.82-2.67,1.85l1.42,4.78c.45,5.4-.34,9.98-2.8,14.67-.26.49-2.15,2.38-.48,2.17.45-.05.89-.39,1.49-.43,1.98-.15,4.12.11,6.11,0l-4.55,12.95-.66-.42-3.42-11.09-8.14,8.15c.81-4.07.25-7.92-.24-11.99.91.39,1.26-.44,1.37-.47,2.21-.56,4.17-.86,6.17-1.46.33-.1,2.03-.7,2.04-.83-.84-1.01-1.78-1.99-2.72-2.9-.63-.61-3.71-3.03-3.98-3.63-.48-1.05-.37-4.15-1.07-4.88-.62-.64-.5.08-.8.24-.27.14-1.47.44-1.66.57-.14.09.02.49-.18.41l-3.86-3.82c.06-6.89.46-13.76.63-20.64.07-.09.69.48.84.59Z"/><path d="M26.29.13c.76.36,1.92,1.29,2.79,1.75,5.9,3.15,12.08,6.24,17.73,9.59.23.13,2.68.84,1.65,1.51-.82.53-1.71,1.020-2.5,1.53-1.070.69-2.21,1.34-3.31,1.97-.1.95.54,1.15.72,1.49,2.18,4.18,4.7,8.87,6.21,13.44.58,1.75,1.12,3.73.98,5.56-1.09-1.28-1.9-2.78-2.88-4.14-.12-.17-.36-.2-.46-.36-.32-.47-.28-1.41-.96-1.26l-4.68,11.03c-1.01-3.42-1.87-6.87-3.19-10.23-.48-1.22-4.01-9.07-4.65-9.36-.21-.1-.41-.16-.61,0l-4.79,3.26h-1.01S25.4.41,25.4.41c-.14-.56.57-.42.89-.28Z"/><path d="M21.42,24.42c5.11,6.26,9.8,12.6,14.76,18.92.08.54-.09.27-.36.34-1.55.39-3.01.6-4.56.96-.4.09-.89-.02-1.3.01-.74.65,6.32,7.63,7.16,8.3l-4.05,9.92c-.85-.02-1.24-.9-1.78-1.34-3.84-3.13-7.77-7.16-10.43-11.31-.28-.44-1.79-3.5-1.970-3.61-.8-.46-1.75.34-2.45.44-.59.08-1.28-.09-1.92,0-.96.14-2.010.82-3.25.47l8.74-24.22c.55-.88,1.18.84,1.41,1.12Z"/><path d="M15.2,49.82c2.63,2.23,4.74,5.07,7.1,7.59,3.5,3.74,7.04,7.34,10.53,11.1.2.44-6.49,1.58-6.92,2.07-.15.27.52,1.65.64,2.06.35,1.19.64,2.36,1.17,3.62.81,1.96,1.91,3.78,2.9,5.64-.67.88-1.1,1.88-1.62,2.85-.95,1.76-2.020,3.71-2.85,5.63-.14.33.15.96-.38,1.26-.49.11-.32-.2-.47-.47-2.18-4.01-4.04-8.97-5.9-13.25-.09-.2-.37-.17-.45-.38-.13-.35.2-1.23-.68-.72-.13.07-.87,1.84-1.24,1.39l-1.48-4.76c-.71-.62-6.18,1.48-7.39,1.4l3.66-14.2c1.15-2.93,1.58-6.08,2.4-9.11.14-.51.37-1.43.53-1.86.24-.64.37.05.47.13Z"/><path d="M3.59,142.97s-.08.25.21.44c1.82,1.23,3.68,2.58,5.44,3.96.91.71,5.49,4.27,5.83,4.84.66,1.11.33,2.41.56,3.52.79,3.75,2.31,8.2,4.29,11.48.3.51,1.23,1.06,1.36,1.8.09.64-1.47,1.92-1.85,2.43-.84,1.11-1.58,2.36-2.42,3.46-.38.5-1.28.8-1.19,1.62l10.99,1.47c.54.91.03,1.75.02,2.71-.01,1.9.28,3.75.25,5.65-.13.15-2.55-1.040-2.91-1.23-4.99-2.71-10.53-8.46-13.47-13.21-.54-.88-2.76-5.43-3.04-5.6-.64-.39-1.4.49-1.64.58-1.31.51-2.59,1.02-3.92,1.5-.09.03-.87.94-1.4.45-.4-.38.39-4.56.48-5.4.6-6.13.75-12.98,1.9-18.97.06-.31-.19-2.03.5-1.53Z"/><path d="M47.21,108.92l1.95,5.08c1.28,2.27,2.18,5.04,3.32,7.51-2.26,9.89-4.35,19.86-6.64,29.79-.21.9-.24,1.84-.53,2.83-.1.34.15.42-.48.36l-3.84-10.07c-.57-.14-.39.11-.53.31-.32.46-.56,1.09-1.010,1.51l-1.33,1.06,1.44-16.31c-2.61.22-4.89-.83-7.55-.48l-.12-.48,15.33-21.11Z"/><path d="M83.71,127.56c.03.07.35.06.4.22.49,1.67-1.82.47-2.52.33-1-.21-2.33-.3-3.33-.5-.49-.1-.82-.69-1.33-.37-1.73,3.19-3.72,6.44-6.48,8.83-.2.18-.47.18-.69.35-.43.34-.42.94-.97.78l-6.95-6.88c-.22-1.07.26-.63.62-.88.26-.18,3.34-3.22,3.44-3.44.89-1.88-.36-1.07-1.54-1.28-.85-.15-2.27-.74-3.14-.94-.59-.13-1.36.25-1.78-.37l16.89-19.78c.27-.12,1.82,4.97,1.97,5.46,1.81,5.68,3.54,11.53,5.28,17.26.12.39-.04.81.13,1.2Z"/><path d="M12.22,114.2s-.09.33.19.46c2.25,1.05,4.54,1.8,6.72,2.87.66.32,1.12-.13,1.26,1.11.12,1.010-.43.78-.49,1-.52,2.02-1,4.04-1.5,5.89-2.04,7.5-3.71,14.88-3.3,22.72-3.22-2.38-5.98-5.33-8.15-8.63l-6.94,3.35,1.2-25.9,15.81,10.55c-.62-1.49-1.62-2.8-2.33-4.26-1.03-2.12-2.54-5.84-2.93-8.1-.07-.41-.11-1.5.46-1.06Z"/><path d="M18.2,83.5l8.41,18.56-15.11,11.65-.72-8.15c-.97-.06-2.020.1-2.98-.01-1.31-.15-2.36-.36-3.85-.47-.36-.03-.69.19-.59-.36l14.17-21.18.67-.04Z"/><path d="M62.31,53.28c-.44.1-.47-.14-.68-.4-2.02-2.39-4.02-5.9-5.79-8.54-.53-.79-1.92-2.01-2.11-2.99-.13-.67.2-1.21.21-1.85.05-3.56-.06-7.13,0-10.68l.88.09c6.77,4.57,13.48,9.26,20.32,13.73.19.13.57.06.62.22.33,1.14-.36.68-.78.84-.12.05-1.14.81-1.35.92-1.37.7-2.89,1.47-4.35,1.95,1.33,2.87,1.92,5.99,2.4,9.11l-9.35-5.75v3.36Z"/><path d="M79.8,132.42l5.27,25.42c-.59.41-4.32-1.11-5.22-1.37-.57-.17-1.34-.52-1.42-.54-1.31-.35-.89.25-1.17.92-1.8,4.26-3.96,8.5-7.05,12.02-.01-.42-.04-.84.05-1.26,1.28-5.97.91-9.98-.04-15.9-.25-1.57.18-.85,1.02-1.07,1.92-.49,4.89-1.93,6.8-2.39.49-.12,1.16.21,1.51-.37l-.15-.62-7.75-7.65c.18,0,.33-.05.45-.19,1.31-1.47,5.5-5.91,6.84-6.78.29-.19.48-.3.85-.23Z"/><path d="M63.03,12.04l-2.4,16.78-9.11-6.23c-.78-.53-.41,2.01-.47,2.52-.06.44.08.39-.48.36,0-.31.06-.59-.08-.89-.74-1.53-2.21-3.64-2.68-5.34-.09-.32-.16-.63-.12-.97l15.34-6.24Z"/><path d="M5.5,76.79s-.11.32.19.46c2.89,1.33,5.53,2.97,8.29,4.72.18.12.42.09.63.09l-9.11,13.43c.28-6.22-.69-12.37-.48-18.58-.03-.21.43-.15.47-.11Z"/></svg></span>
+      <span><b>IMI-100</b><small>نمایه شرکت‌های برتر</small></span>
+    </a>
+    <span class="yearbox" data-tip="سال مالی ۱۴۰۳، رتبه‌بندی ۱۴۰۴">۱۴۰۳</span>
+    <nav class="pillnav" id="nav" aria-label="بخش‌ها">
+      <span class="pind" id="pind"></span>
+      <a href="#overview" data-v="overview">نمای کلی</a>
+      <a href="#scorecard" data-v="scorecard">کارنامه</a>
+      <a href="#profit" data-v="profit">سودآوری</a>
+      <a href="#growth" data-v="growth">رشد و بهره‌وری</a>
+      <a href="#group" data-v="group">گروه صنعتی</a>
+    </nav>
+    <div class="tools">
+      <button class="ib menu-btn" id="menuBtn" aria-label="بخش‌ها" aria-haspopup="menu" aria-expanded="false"><span data-ic="grid"></span></button>
+      <button class="ib" id="srBtn" aria-label="جست‌وجو" data-tip="جست‌وجو  Ctrl+K"><span data-ic="search"></span></button>
+      <button class="ib" id="dataBtn" aria-label="داده‌های خودتان" data-tip="داده‌های خودتان"><span data-ic="db"></span></button>
+      <button class="ib" id="thBtn" role="switch" aria-checked="false" aria-label="حالت تاریک" data-tip="حالت تاریک"><span class="moon" data-ic="moon"></span><span class="sun" data-ic="sun"></span></button>
+      
+      <button class="me" id="meBtn" aria-label="تغییر شرکت" aria-haspopup="listbox" aria-expanded="false"><span class="av me" id="meAv"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="ph">
+    <div><h1 id="h1">نمایه شرکت</h1><p class="sub" id="sub"></p></div>
+    <div class="ph-a">
+      <span class="sample" tabindex="0" data-tip="ارقام شرکت‌ها نمونه است؛ جمع آن‌ها با ارقام واقعی گروه فلزات غیرآهنی در جلد دوم برابر است. توزیع ۵۰۰ شرکت و ارقام ۳۳ گروه از گزارش ۱۴۰۴ استخراج شده است."><i></i>دادهٔ نمونه</span>
+      
+    </div>
+  </div>
+
+  <section class="view" id="v-overview" aria-label="نمای کلی">
+    <div class="kpis">
+      <article class="card kpi" id="k-s" data-ind="s" tabindex="0"><div class="k-h"><span class="k-l">فروش</span><span class="k-ic" data-ic="cash"></span></div><div class="k-v"><b></b><span class="u">میلیارد ریال</span></div><div class="k-d"></div><div class="k-c"></div></article>
+      <article class="card kpi" id="k-p" data-ind="pbt" tabindex="0"><div class="k-h"><span class="k-l">سودآوری</span><span class="k-ic gr" data-ic="coins"></span></div><div class="k-v"><b></b><span class="u">میلیارد ریال</span></div><div class="k-d"></div><div class="k-c"></div></article>
+      <article class="card kpi" id="k-r" data-ind="roe" tabindex="0"><div class="k-h"><span class="k-l">بازده ارزش ویژه</span><span class="k-ic" data-ic="pct"></span></div><div class="k-v"><b></b></div><div class="k-d"></div><div class="tick"><span class="rg"></span><span class="vl"></span><span class="md"></span></div><div class="k-f"></div></article>
+      <article class="card kpi" id="k-k"><div class="k-h"><span class="k-l">رتبهٔ فروش</span><a class="k-ic" href="#scorecard" data-ic="arrow" aria-label="کارنامهٔ رتبه‌ها" data-tip="همهٔ رتبه‌ها"></a></div><div class="k-v"><b></b><span class="u">از ۵۰۰</span><span class="chip" id="kHund"></span></div><div class="k-d"></div><div class="cap3" id="kCap"></div><div class="rk3" id="kR3"></div></article>
+    </div>
+    <div class="filters" id="fltO"></div>
+    <div class="mdp" id="md">
+      <div class="seg3" id="mdSeg" role="tablist" aria-label="نمای پنل"></div>
+      <div class="md-head"><h2 id="mdT">شاخص‌های IMI-100</h2><div class="md-tools"><a class="ib dk" href="#scorecard" aria-label="نمای جدول" data-tip="نمای جدول" data-ic="table"></a></div></div>
+      <div class="md-body"><div class="md-side"><div class="md-sub" id="mdSub"></div><div class="md-list" id="mdList" role="listbox" aria-label="فهرست"></div></div><div class="md-det" id="mdDet"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-scorecard" aria-label="کارنامه">
+    <div class="filters" id="fltS" style="margin-top:0"></div>
+    <article class="card panel" style="margin-top:16px"><div class="scroll"><table class="sc" id="scT"></table></div></article>
+  </section>
+
+  <section class="view" id="v-profit" aria-label="سودآوری">
+    <article class="card dps" id="dps"></article>
+    <div class="grid">
+      <article class="card panel c7"><div class="p-h"><h2>نقشهٔ دوپونت گروه<button class="info" data-ic="info" data-tip="محور افقی گردش دارایی، محور عمودی بازده فروش؛ اندازهٔ دایره فروش؛ خط‌چین‌ها بازده دارایی ثابت" aria-label="راهنما"></button></h2><div class="lg"><span><i class="sw"></i>شما</span><span><i class="sw g2"></i>رقیب</span><span><i class="sw g1"></i>دیگر شرکت‌ها</span></div></div><div class="ec load" id="c-dupont" style="height:360px"></div></article>
+      <article class="card panel c5"><div class="p-h"><h2>بازده ارزش ویژه در گروه</h2><div class="lg"><span><i class="sw dash"></i>کل گروه</span></div></div><div class="ec load" id="c-roe" style="height:360px"></div></article>
+      <article class="card panel c12"><div class="p-h"><h2>زنجیرهٔ ارزش<button class="info" data-ic="info" data-tip="فروش، سپس ارزش افزوده و مواد، سپس سهم نیروی انسانی، هزینهٔ سرمایه و سود؛ ارقام به میلیارد ریال" aria-label="راهنما"></button></h2><div class="lg"><span><i class="sw"></i>ارزش افزوده</span><span><i class="sw up"></i>سود</span><span><i class="sw t1"></i>نیروی انسانی</span><span><i class="sw t2"></i>هزینهٔ سرمایه</span><span><i class="sw g1"></i>مواد و خدمات</span></div></div><div class="skw" id="sk"><svg role="img" aria-label="نمودار زنجیرهٔ ارزش"></svg><div class="nls"></div></div></article>
+    </div>
+  </section>
+
+  <section class="view" id="v-growth" aria-label="رشد و بهره‌وری">
+    <div class="kpis" id="gK"></div>
+    <div class="grid">
+      <article class="card panel c7"><div class="p-h"><h2>فروش و ارزش افزوده</h2><div class="lg"><span><i class="sw"></i>فروش</span><span><i class="sw t1"></i>ارزش افزوده</span><span>همت</span></div></div><div class="ec load" id="c-szt" style="height:320px"></div></article>
+      <article class="card panel c5"><div class="p-h"><h2>رشد فروش در گروه</h2><div class="lg"><span><i class="sw dash"></i>تورم ۱۴۰۳</span></div></div><div class="ec load" id="c-gi" style="height:320px"></div></article>
+      <article class="card panel c7"><div class="p-h"><h2>تجزیهٔ ارزش افزوده<button class="info" data-ic="info" data-tip="سهم سود، نیروی انسانی و هزینهٔ سرمایه از ارزش افزوده، به ترتیب بهره‌وری کل عوامل؛ مانند جلد دوم" aria-label="راهنما"></button></h2><div class="lg"><span><i class="sw up"></i>سود</span><span><i class="sw t1"></i>نیروی انسانی</span><span><i class="sw t2"></i>سرمایه</span></div></div><div class="ec load" id="c-va" style="height:400px"></div></article>
+      <article class="card panel c5"><div class="p-h"><h2 id="ladT">جایگاه در صد شرکت</h2><button class="info" data-ic="info" data-tip="فروش ۱۴۰۳ همهٔ شرکت‌های همین صد شرکت از جدول جلد اول (ارقام واقعی، بی‌نام)؛ همت، محور لگاریتمی" aria-label="راهنما"></button></div><div class="ec load" id="c-lad" style="height:400px"></div></article>
+    </div>
+  </section>
+
+  <section class="view" id="v-group" aria-label="گروه صنعتی">
+    <div class="kpis" id="grK"></div>
+    <div class="grid">
+      <article class="card panel c7"><div class="p-h"><h2>۳۳ گروه صنعتی<button class="info" data-ic="info" data-tip="هر دایره یک گروه صنعتی جلد دوم؛ اندازه فروش گروه؛ خط‌چین عمودی تورم ۱۴۰۳" aria-label="راهنما"></button></h2><div class="seg" id="gsSeg"></div></div><div class="ec load" id="c-g33" style="height:440px"></div></article>
+      <div class="c5 col">
+        <article class="card panel"><div class="p-h"><h2 id="parT">تمرکز فروش</h2></div><div class="ec load" id="c-par" style="height:200px"></div></article>
+        <article class="card panel"><div class="p-h"><h2>آمار توصیفی گروه</h2></div><div class="scroll"><table class="st" id="stT"></table></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot"><span>منبع: رتبه‌بندی ۵۰۰ شرکت بزرگ ایران، سازمان مدیریت صنعتی، ۱۴۰۴ (جلد ۱ و ۲)</span><span>ارقام شرکت‌ها نمونه است</span></footer>
+
+<div class="menu" id="menu"></div>
+<div class="ov" id="pal" role="dialog" aria-modal="true" aria-label="جست‌وجو" aria-hidden="true"><div class="box"><label class="pal-in"><span data-ic="search"></span><input id="palQ" placeholder="شاخص، شرکت یا بخش" autocomplete="off" aria-label="عبارت جست‌وجو"></label><ul id="palL" role="listbox"></ul><div class="pal-ft"><span>↑ ↓ حرکت</span><span>Enter انتخاب</span><span>Esc بستن</span></div></div></div>
+<div class="ov" id="dmod" role="dialog" aria-modal="true" aria-labelledby="dmT" aria-hidden="true"><div class="box dbox"><h2 id="dmT">داده‌های خودتان</h2><p>فهرست شرکت‌ها به JSON؛ واحدها مانند گزارش: فروش میلیارد ریال، صادرات هزار دلار، بقیه درصد یا نسبت؛ p همین فیلدها برای ۱۴۰۲.</p><textarea id="raw" dir="ltr" spellcheck="false" aria-label="JSON"></textarea><div class="row-b"><button class="btn pri" id="ap">اعمال</button><button class="btn" id="rs">بازگشت به نمونه</button><button class="btn" id="dmX">بستن</button><span id="err" role="status"></span></div></div></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dwT" aria-hidden="true">
+  <div class="dwh"><div><span class="dwf" id="dwF"></span><h2 id="dwT"></h2></div><button class="ib" id="dwX" aria-label="بستن" data-ic="x"></button></div>
+  <p class="dwd" id="dwD"></p>
+  <div class="dwk" id="dwK"></div>
+  <h3>روند پنج‌ساله</h3>
+  <div class="lg"><span data-tog="c-dw:2" role="button" tabindex="0"><i class="sw"></i>شما</span><span data-tog="c-dw:1" role="button" tabindex="0"><i class="sw g2"></i>رقیب</span><span data-tog="c-dw:0" role="button" tabindex="0"><i class="sw dash"></i>میانهٔ گروه</span></div>
+  <div class="ec load" id="c-dw" style="height:220px"></div>
+  <h3>جایگاه در گروه</h3>
+  <div class="strip" id="dwStrip"></div>
+  <h3>توزیع در ۵۰۰ شرکت</h3>
+  <div class="dist" id="dwDist"></div>
+  <p class="src" id="dwSrc"></p>
+</aside>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="imi-data">{"Q":{"cr":{"all":[[0.05,0.48,0.659,0.79,0.886,0.96,1.03,1.08,1.13,1.18,1.25,1.3,1.37,1.459,1.541,1.71,1.884,2.075,2.534,3.504,252.53],null,464],"2":[[0.1,0.618,0.718,0.771,0.824,0.91,0.97,1.038,1.08,1.13,1.16,1.234,1.28,1.391,1.418,1.52,1.764,2.029,2.442,2.697,19.01],null,95],"4":[[0.07,0.554,0.794,0.925,0.976,1.062,1.101,1.13,1.18,1.236,1.3,1.324,1.402,1.47,1.602,1.812,1.9,2.276,2.646,3.958,9.41],null,98],"5":[[0.05,0.439,0.677,0.837,0.9,0.98,1.04,1.1,1.226,1.306,1.345,1.433,1.534,1.648,1.773,2.042,2.394,2.653,3.048,5.151,252.53],null,100],"1":[[0.14,0.445,0.521,0.626,0.706,0.797,0.862,0.919,0.976,1.05,1.13,1.188,1.26,1.28,1.308,1.387,1.48,1.643,1.726,1.99,3.46],null,78],"3":[[0.34,0.564,0.784,0.896,0.988,1.07,1.1,1.132,1.168,1.214,1.25,1.336,1.404,1.506,1.626,1.75,1.9,2.138,2.646,4.59,10.84],null,93]},"cfos":{"all":[[-1.646,-0.084,-0.017,0.006,0.018,0.028,0.042,0.056,0.072,0.081,0.093,0.115,0.139,0.164,0.183,0.211,0.27,0.32,0.435,0.551,2.105],[-12.975,-0.192,-0.079,-0.033,-0.003,0.009,0.025,0.039,0.056,0.073,0.087,0.112,0.142,0.164,0.188,0.214,0.254,0.302,0.387,0.494,1.147],462],"2":[[-0.334,-0.026,-0.001,0.008,0.015,0.021,0.026,0.044,0.051,0.067,0.08,0.088,0.107,0.121,0.142,0.176,0.212,0.267,0.406,0.513,1.181],[-3.084,-0.042,-0.013,-0.006,-0.001,0.007,0.018,0.033,0.043,0.075,0.103,0.128,0.142,0.164,0.188,0.212,0.235,0.306,0.397,0.49,1.05],95],"4":[[-0.724,-0.112,-0.034,-0.009,0.011,0.021,0.028,0.034,0.049,0.068,0.082,0.089,0.122,0.132,0.172,0.196,0.27,0.328,0.413,0.546,1.177],[-1.925,-0.257,-0.103,-0.052,-0.022,0.005,0.01,0.026,0.037,0.053,0.072,0.083,0.108,0.123,0.151,0.189,0.213,0.238,0.303,0.467,0.916],96],"5":[[-1.646,-0.183,-0.04,-0.017,0.007,0.013,0.028,0.039,0.061,0.066,0.075,0.09,0.145,0.155,0.171,0.181,0.212,0.261,0.323,0.446,2.105],[-12.975,-0.512,-0.195,-0.155,-0.08,-0.032,-0.0,0.01,0.028,0.041,0.051,0.07,0.081,0.109,0.153,0.178,0.189,0.208,0.283,0.449,1.147],100],"1":[[-0.298,0.022,0.062,0.083,0.087,0.101,0.106,0.115,0.132,0.155,0.168,0.191,0.202,0.211,0.237,0.27,0.28,0.328,0.427,0.518,0.707],[-0.029,0.027,0.055,0.064,0.073,0.081,0.102,0.116,0.141,0.163,0.17,0.191,0.211,0.234,0.261,0.279,0.318,0.373,0.495,0.582,0.79],78],"3":[[-0.401,-0.061,-0.035,0.008,0.02,0.032,0.04,0.047,0.06,0.075,0.081,0.111,0.129,0.147,0.185,0.276,0.318,0.409,0.53,0.679,1.34],[-0.579,-0.183,-0.091,-0.052,-0.029,0.009,0.02,0.034,0.054,0.063,0.079,0.099,0.14,0.176,0.209,0.264,0.299,0.335,0.418,0.517,1.106],93]},"cfop":{"all":[[-13.945,-0.891,-0.082,0.088,0.221,0.317,0.415,0.493,0.573,0.691,0.751,0.849,0.914,1.054,1.227,1.399,1.671,2.158,2.768,6.13,206.071],[-140.27,-2.77,-0.875,-0.352,-0.061,0.12,0.248,0.335,0.426,0.527,0.631,0.783,0.855,0.97,1.156,1.315,1.524,1.899,2.68,4.183,1476.197],436],"2":[[-4.611,-0.803,0.065,0.247,0.306,0.366,0.442,0.474,0.569,0.706,0.781,0.868,0.929,1.023,1.35,1.609,1.783,2.297,2.86,4.889,20.503],[-28.992,-0.642,-0.297,-0.105,0.09,0.212,0.337,0.476,0.507,0.652,0.78,0.841,0.968,1.099,1.269,1.545,1.767,2.369,4.117,5.125,74.058],89],"4":[[-8.033,-0.9,-0.215,-0.07,0.148,0.316,0.419,0.507,0.575,0.725,0.877,0.943,1.127,1.282,1.546,1.828,2.25,2.934,3.988,11.656,206.071],[-140.27,-9.962,-2.003,-1.336,-0.631,-0.116,0.075,0.166,0.25,0.399,0.489,0.616,0.734,0.862,0.907,1.235,1.33,1.549,2.079,3.497,65.8],92],"5":[[-13.945,-0.997,-0.394,-0.141,0.024,0.117,0.196,0.298,0.436,0.472,0.642,0.696,0.796,0.888,0.905,1.236,1.488,1.809,2.366,6.463,51.431],[-72.208,-2.819,-1.125,-0.593,-0.254,-0.041,0.027,0.161,0.297,0.362,0.48,0.553,0.795,0.854,1.107,1.565,2.267,2.691,3.37,4.249,43.768],90],"1":[[0.019,0.336,0.447,0.52,0.583,0.672,0.708,0.745,0.75,0.784,0.878,0.917,1.017,1.142,1.165,1.244,1.353,1.837,2.299,2.953,14.29],[-3.234,0.092,0.224,0.281,0.398,0.479,0.546,0.63,0.738,0.799,0.825,0.879,0.932,1.044,1.177,1.279,1.332,1.517,1.797,2.503,1476.197],73],"3":[[-3.502,-1.065,-0.285,0.062,0.113,0.197,0.248,0.327,0.488,0.522,0.606,0.789,0.86,1.013,1.113,1.258,1.419,1.607,2.191,4.097,7.496],[-58.84,-2.378,-0.94,-0.439,-0.145,0.06,0.225,0.301,0.348,0.474,0.578,0.694,0.894,1.041,1.21,1.348,1.429,1.569,1.877,3.232,17.362],92]},"g":{"all":[[-54.3,-4.2,5.6,12.475,19.7,24.25,27.95,30.625,34.2,37.225,40.05,43.75,46.7,49.625,54.4,60.2,68.9,83.4,106.7,170.1,529.5],[-69.9,-3.47,4.68,13.6,20.9,25.4,29.88,33.0,36.24,42.225,46.35,49.3,52.5,57.56,66.1,71.875,87.84,103.15,121.66,179.2,954109000.0],446],"1":[[-33.3,1.33,6.61,11.31,15.78,18.25,24.42,27.585,29.02,30.295,34.9,36.64,38.32,40.31,42.68,44.475,47.94,54.435,58.67,66.18,166.5],[-32.2,0.4,3.74,10.1,13.6,19.6,22.62,26.46,28.22,31.42,35.5,38.9,45.8,47.98,50.26,54.0,61.62,68.18,83.72,119.32,237.3],98],"2":[[-32.0,-2.285,7.8,11.74,17.08,22.1,25.45,28.84,31.9,32.89,39.35,42.67,47.46,52.43,56.88,63.675,69.08,77.05,87.5,148.945,265.7],[-61.1,6.9,13.6,21.1,26.1,30.05,35.0,36.9,42.3,45.3,48.4,50.8,54.0,58.5,68.7,71.6,87.2,96.85,115.6,128.85,1534.2],98],"3":[[-42.6,12.895,20.0,23.565,29.22,32.125,35.34,38.1,40.3,44.575,47.4,50.825,55.04,60.2,67.4,78.375,88.82,108.6,138.4,215.77,529.5],[-39.1,4.0,15.19,23.195,25.54,29.9,32.65,36.325,45.4,48.2,50.8,54.705,62.58,66.5,74.0,97.65,109.48,121.695,147.1,266.9,954109000.0],150],"5":[[-54.3,-26.53,-7.37,1.26,5.04,11.275,21.2,27.395,30.28,35.775,38.0,44.07,46.38,48.745,51.93,56.825,73.76,85.05,122.07,161.055,312.7],[-69.9,-13.21,-5.04,-2.745,3.72,16.525,29.16,32.58,36.12,39.095,44.85,47.24,51.82,58.615,69.0,78.825,86.44,95.79,116.2,169.93,219.9],100]},"spc":{"all":[[3020.0,12745.5,19153.0,26520.5,30425.0,33381.5,38175.5,42763.25,50023.0,56939.0,68581.5,78222.0,92353.0,103923.5,127249.5,141627.0,179907.0,234938.75,333384.0,532187.0,3789979.0],null,446],"1":[[18501.0,33772.15,42572.0,56956.65,66942.4,74501.5,81239.8,92540.55,101545.0,115153.45,135359.0,139654.8,153597.8,168527.55,184110.8,192901.25,227341.8,250908.4,306628.0,775659.65,3150397.0],null,98],"2":[[3020.0,24965.8,30080.3,36238.8,40725.6,46431.25,58427.3,68328.55,74798.6,88137.3,91642.0,97905.2,120126.8,133243.15,140535.4,170446.0,182930.8,275099.1,318444.2,419758.85,1761799.0],null,98],"3":[[7198.0,12495.65,19083.0,28663.2,31177.0,33346.0,37095.1,39971.9,44415.0,46461.55,52795.0,57037.75,76220.4,85557.6,103770.0,131826.5,154710.8,329399.55,372926.9,609209.0,3789979.0],null,150],"5":[[4803.0,9544.9,12132.5,14693.4,16312.8,18866.5,20467.1,22282.85,26406.0,28278.5,30970.0,33503.75,37194.6,41470.2,50325.1,57248.75,66207.0,91474.8,118764.3,260732.5,625931.0],null,100]},"vad":{"all":[[-76349.9,728.08,1117.15,1532.51,2018.62,2374.7,2948.33,3275.585,3888.46,4679.67,6376.3,8951.985,15299.96,23309.075,37012.18,57760.0,73232.66,103467.725,186389.03,352735.905,2753429.1],[-8760.9,458.08,733.27,1037.06,1323.98,1709.55,2109.5,2530.76,3088.32,3933.03,4971.35,7124.9,11600.4,15222.255,26226.46,47323.7,64154.28,82970.54,127412.45,260252.945,1864496.6],400],"1":[[-76349.9,34282.59,44913.86,60223.905,64660.58,75492.975,83366.68,88777.73,98618.14,110601.465,152674.05,170840.33,186816.02,210568.05,223683.19,274004.35,353260.32,434206.18,648978.01,1081955.21,2753429.1],[7041.2,28672.575,39884.1,55847.26,58101.78,64721.975,69597.91,74480.925,79555.6,92901.58,100941.1,117205.19,127823.0,146124.02,164814.96,185368.675,260504.48,366069.21,437573.97,767750.645,1864496.6],100],"2":[[3030.1,4210.575,5539.35,7030.385,8416.86,9187.1,11181.4,13007.55,15899.8,18091.09,20479.4,22524.535,25056.96,27966.345,34907.59,42531.2,48907.28,56024.525,62161.96,72045.865,111790.5],[-8760.9,2508.56,4251.07,4556.41,5686.96,6533.95,7965.96,9360.48,11511.52,12146.38,14410.2,14646.72,16035.04,18330.935,20113.83,25438.3,30778.48,39663.93,49281.64,60494.915,103098.0],100],"4":[[-593.1,523.45,788.58,1120.985,1473.02,1830.775,2032.85,2125.295,2378.18,2725.25,3000.35,3158.71,3424.66,3915.305,4349.97,4568.5,4900.72,5734.935,6515.95,8712.53,11551.9],[-6084.6,197.34,579.39,739.77,1039.7,1242.075,1506.45,1722.425,1871.36,2182.215,2510.8,2783.37,2977.62,3125.765,3464.2,3795.225,4058.94,4471.855,5056.09,7280.315,11495.1],100],"5":[[-638.2,542.675,720.14,840.88,1046.16,1132.95,1269.35,1511.91,1584.44,1733.605,1991.5,2232.925,2419.34,2806.455,2913.61,3009.0,3279.3,3480.86,3850.06,4639.71,13373.6],[59.8,327.025,458.06,593.17,677.0,751.3,803.87,912.325,1078.46,1216.91,1333.4,1465.81,1528.44,1756.645,2061.25,2200.875,2306.6,2571.15,2973.21,5354.1,14781.2],100]},"empg":{"all":[[-63.4,-9.715,-5.93,-3.83,-2.24,-0.9,0.0,0.6,1.5,2.5,3.7,4.7,6.04,7.935,9.53,12.5,15.8,20.615,26.51,42.33,539.3],null,500],"1":[[-15.4,-3.335,-2.51,-0.715,-0.02,0.975,1.7,2.265,2.9,4.01,5.25,6.645,7.66,8.27,10.1,12.575,16.66,18.25,22.2,26.505,37.0],null,100],"2":[[-63.3,-5.89,-2.77,-1.515,-0.58,0.1,0.67,1.965,2.56,3.655,4.15,5.7,7.76,9.27,11.6,12.9,14.98,17.11,22.61,35.415,67.6],null,100],"3":[[-63.4,-10.155,-5.22,-3.715,-1.52,-0.625,0.0,1.89,3.02,3.62,4.9,5.88,7.34,8.3,9.62,12.75,15.2,17.72,25.65,58.18,159.3],null,100],"4":[[-52.7,-20.12,-8.14,-6.375,-5.28,-3.775,-1.45,-0.605,0.0,0.51,1.1,1.78,2.62,4.405,6.51,11.5,18.7,22.605,36.25,55.98,539.3],null,100],"5":[[-23.2,-10.325,-7.85,-6.36,-4.24,-3.3,-1.46,-0.315,0.0,0.0,1.75,3.8,4.74,5.87,8.96,11.075,15.82,26.335,33.39,43.61,213.8],null,100]},"emp":{"all":[[4.0,28.9,56.8,90.55,122.8,162.75,195.5,243.5,305.6,360.0,448.5,562.8,648.4,836.4,1117.1,1460.5,1947.8,2698.9,4172.7,9034.95,65911.0],[4.0,23.85,47.0,80.0,112.0,144.25,183.4,227.6,293.2,344.0,415.5,549.15,657.2,845.35,1090.6,1370.5,1811.0,2521.45,3913.8,8082.8,67802.0],500],"1":[[64.0,905.3,1450.0,1557.15,1817.4,2025.25,2210.8,2468.45,2847.8,2998.05,3888.0,4275.3,4874.4,6150.4,7253.3,8880.75,11168.0,15478.2,22925.5,29260.7,65911.0],[52.0,911.55,1371.7,1488.2,1612.2,1824.25,2003.8,2220.6,2548.0,2751.45,3616.5,3943.4,4462.8,6141.55,6911.4,7994.75,11096.8,14579.75,21556.4,28747.95,67802.0],100],"2":[[100.0,166.35,284.5,369.35,424.6,526.25,586.7,627.8,729.6,861.7,985.0,1098.25,1202.0,1338.0,1448.6,1742.75,1876.4,2363.95,2746.6,3869.55,19904.0],[86.0,140.65,284.3,308.2,442.4,517.75,586.7,657.85,725.0,841.8,944.5,1028.6,1144.8,1195.25,1329.1,1613.5,1848.0,2282.55,2785.3,3689.15,14712.0],100],"3":[[7.0,28.8,55.8,90.55,139.6,188.5,248.4,285.3,331.0,375.95,438.5,468.7,527.6,579.8,631.0,675.75,708.4,900.05,1107.4,1794.25,3425.0],[6.0,21.0,56.9,78.7,122.8,160.0,208.2,261.95,319.6,362.1,402.0,426.5,507.8,554.4,610.3,660.5,776.4,948.05,1192.5,1460.45,3335.0],100],"4":[[4.0,14.95,24.7,36.0,63.8,92.75,117.4,132.9,163.6,183.55,198.5,224.35,255.0,306.25,340.6,370.25,418.4,564.0,642.8,900.1,2429.0],[4.0,15.75,19.9,32.7,43.6,84.5,101.4,125.4,151.4,175.15,191.5,230.85,262.6,315.4,332.6,350.75,375.2,576.25,621.2,848.0,2644.0],100],"5":[[6.0,14.85,36.4,47.85,57.4,71.75,79.9,89.6,103.8,120.1,134.5,154.15,173.4,190.7,203.3,211.25,250.6,272.15,338.2,450.0,928.0],[6.0,13.85,28.7,42.55,49.2,65.75,74.0,82.3,100.6,115.3,126.5,147.7,157.8,178.1,204.0,214.25,237.4,269.05,321.7,451.05,983.0],100]},"assetg":{"all":[[-20.0,4.155,10.92,13.99,17.48,20.25,22.33,25.24,27.78,30.8,34.15,36.905,39.54,43.565,49.1,55.225,62.56,66.47,74.67,93.225,190.4],null,192],"1":[[10.2,16.5,19.4,20.54,22.12,22.9,27.68,29.64,32.02,34.2,36.1,39.48,42.78,48.0,49.28,53.4,55.34,58.7,65.08,69.0,75.5],null,37],"2":[[14.2,17.05,18.96,21.45,22.36,24.25,27.28,27.49,31.5,36.81,37.1,41.74,48.22,49.45,57.72,63.8,67.04,71.38,74.46,87.23,139.8],null,39],"3":[[-2.3,5.5,9.6,11.65,16.9,22.3,26.5,28.35,31.2,34.25,36.1,40.525,59.4,61.35,62.85,64.35,75.9,84.15,95.1,117.7,160.4],null,46],"4":[[-13.6,-4.915,2.38,6.54,10.34,11.275,12.79,15.99,18.92,20.575,21.15,24.25,27.84,31.135,36.35,38.275,43.64,48.92,58.43,70.035,93.0],null,40],"5":[[-20.0,2.34,9.84,12.49,14.76,17.625,21.99,25.245,28.22,29.28,33.05,35.68,39.06,40.83,43.9,48.875,52.84,54.395,56.22,112.225,190.4],null,30]},"assets":{"all":[[1782.0,4434.55,6246.3,7337.65,8245.8,10833.5,12571.5,14069.55,17065.4,23055.1,29054.0,40969.7,51069.4,68644.25,89401.7,165902.25,408424.2,1012364.95,1854292.1,4469113.0,28726754.0],null,192],"1":[[617064.0,663939.8,733087.2,761857.0,1011972.4,1042400.0,1083015.6,1103979.4,1352908.0,1563155.8,2050152.0,2152442.0,2483296.2,3195521.6,3674946.6,4978061.0,6237557.8,7197353.6,11240741.0,14324588.2,28726754.0],null,37],"2":[[8885.0,28488.6,37171.8,43237.8,49131.2,52073.0,58759.6,61580.8,65207.2,71666.3,83710.0,93769.1,115085.2,138416.8,156479.4,181930.5,201709.0,236554.3,250875.2,366193.9,458814.0],null,39],"3":[[6890.0,8488.75,12594.5,14496.75,16717.0,17717.25,19005.0,19220.75,23920.0,25777.25,27757.5,30040.75,31387.0,38128.5,41308.0,43234.0,48471.0,70497.25,81637.5,88073.0,125783.0],null,46],"4":[[2562.0,5326.85,5609.8,7139.3,7867.8,8005.25,8229.1,8768.3,10234.8,10762.7,11113.0,11711.7,12562.8,13199.8,13547.9,13861.0,14258.8,15151.6,16579.1,17398.8,58047.0],null,40],"5":[[1782.0,2824.25,3052.4,3249.45,3622.0,4218.25,4805.9,5619.65,5741.0,6238.65,6401.5,6818.95,6942.6,7082.15,7479.0,7919.25,9421.2,10943.65,12181.8,14813.5,24635.0],null,30]},"pbt":{"all":[[-395274.0,-0.05,107.8,292.7,459.2,534.75,744.0,1123.9,1444.6,2011.5,2466.0,3166.15,4334.6,6113.15,9090.6,16864.25,27652.4,43813.7,74027.0,166859.25,1921040.0],[-271041.0,-14.55,50.9,171.95,357.2,502.75,718.6,913.9,1117.6,1479.8,1883.0,2479.1,3618.2,4786.65,6561.9,11106.0,23571.2,39580.3,53108.2,118168.6,1371721.0],500],"1":[[-395274.0,184.25,17546.8,20134.3,25098.0,31068.25,33502.5,40486.9,49107.2,61897.0,69857.0,77406.05,90285.4,108873.9,140277.6,168704.25,207131.2,250733.15,328078.3,868941.65,1921040.0],[-271041.0,1796.05,9864.6,19559.25,25788.0,28934.0,34571.3,39162.05,45121.8,48960.2,50895.5,57379.95,61694.4,95325.95,108575.1,119159.0,143265.0,260710.25,300209.5,549753.35,1371721.0],100],"2":[[-15163.0,-917.45,398.0,778.8,1286.6,1970.75,2361.2,3172.95,4113.8,4742.15,6083.5,6958.9,10784.4,13417.05,18005.3,22827.25,31929.6,34944.85,47868.3,52813.75,102471.0],[-12204.0,-855.85,168.4,578.55,808.4,1378.25,1729.5,2501.6,3380.6,4113.85,4996.0,5345.6,6412.2,8019.95,11248.4,18048.25,21983.0,28599.9,39924.0,47700.2,88764.0],100],"3":[[-1847.0,140.3,422.4,645.6,1145.6,1537.75,1928.3,2209.2,2405.8,2667.5,3280.0,3762.15,4512.2,5518.25,6164.5,7253.25,7950.4,9464.15,11513.4,16169.4,34187.0],[-1359.0,117.5,353.8,558.6,701.8,956.5,1240.2,1370.6,1583.2,1879.5,2044.5,2744.0,3266.0,3726.7,4026.3,4895.5,5680.8,6840.35,7764.3,11772.65,39523.0],100],"4":[[-3905.0,-0.3,31.8,101.5,200.2,259.5,362.3,463.3,531.2,557.65,818.5,979.55,1112.6,1237.6,1514.1,2032.5,2304.4,2697.2,3210.5,4316.05,7237.0],[-7111.0,-74.65,16.8,35.55,105.0,190.75,396.6,488.5,570.6,735.3,852.5,940.85,1039.8,1128.25,1208.8,1667.25,1857.2,2135.15,2856.1,3605.45,5057.0],100],"5":[[-3440.0,-98.35,21.0,71.55,173.2,204.0,329.0,419.85,480.2,516.05,528.5,587.4,730.2,1015.1,1133.7,1377.25,1570.0,1659.05,2076.9,2761.4,5495.0],[-6587.0,-223.7,4.9,42.25,70.4,137.0,170.1,254.45,309.8,356.2,379.5,449.45,688.0,730.3,828.8,1036.0,1181.0,1595.05,2315.9,3278.2,13448.0],100]},"ros":{"all":[[-96.3,-0.015,0.49,1.47,2.9,4.2,5.87,7.73,9.56,10.81,12.55,14.1,16.16,18.8,22.89,26.4,30.42,37.13,46.72,71.77,186.5],[-165.9,-0.81,0.3,1.67,3.1,4.7,6.0,7.765,9.86,11.855,13.45,16.3,19.02,21.9,24.9,29.225,34.54,40.615,55.93,78.935,290.0],500],"1":[[-57.2,-0.03,0.0,0.0,3.94,5.35,8.6,10.495,12.46,13.955,14.95,16.745,17.54,19.87,21.29,24.975,26.5,29.615,33.0,43.255,78.6],[-5.9,0.0,0.0,0.085,6.62,9.55,10.5,11.765,15.74,17.465,18.55,20.225,22.28,23.64,25.17,27.875,29.04,29.75,32.66,41.5,81.7],100],"2":[[-23.7,-1.125,0.49,1.0,1.88,2.375,3.07,3.795,4.96,6.81,8.35,10.08,11.22,13.9,16.55,21.6,28.82,31.865,56.09,76.745,186.5],[-28.3,-1.01,0.3,0.885,1.66,2.775,3.4,3.865,5.04,5.975,8.15,11.2,12.3,14.635,17.04,23.05,28.74,40.225,56.77,79.695,209.8],100],"3":[[-13.6,0.5,2.29,3.385,5.98,7.45,9.42,10.85,11.96,13.32,14.3,17.29,20.02,23.935,25.9,28.275,39.78,45.005,54.6,82.94,171.5],[-6.5,1.155,2.71,4.67,5.86,6.875,8.24,9.585,12.0,12.855,14.25,16.045,20.56,23.4,30.86,34.925,41.16,52.005,61.64,80.565,128.3],100],"4":[[-63.5,-0.03,0.48,1.255,2.3,2.975,4.77,5.795,6.7,8.265,9.2,10.67,12.78,15.31,19.79,23.175,28.3,33.965,40.1,63.645,96.7],[-165.9,-3.08,0.3,0.785,2.26,3.55,5.11,6.725,7.56,8.61,10.15,13.115,17.54,20.71,23.19,27.075,30.4,39.3,54.97,65.32,97.9],100],"5":[[-96.3,-2.19,0.59,1.8,3.98,4.975,7.21,10.225,10.9,12.275,14.0,15.08,16.88,22.905,28.26,31.5,35.78,44.45,51.71,87.72,101.9],[-95.1,-3.56,0.1,1.8,2.8,4.825,5.82,9.095,12.16,12.91,14.85,18.39,21.82,25.195,33.16,36.8,39.88,45.83,70.35,90.46,290.0],100]},"roa":{"all":[[-37.6,0.085,0.97,2.155,3.24,4.0,4.81,6.195,8.08,10.2,11.6,13.3,14.7,16.8,18.59,21.375,23.32,28.5,33.16,40.82,72.6],[-59.6,-0.41,0.6,2.07,3.46,4.95,6.4,7.73,9.1,10.4,12.1,14.28,15.7,18.21,20.6,24.6,28.04,31.88,38.16,46.66,82.0],498],"1":[[-34.0,0.61,1.94,2.82,3.6,4.4,5.55,7.49,9.32,11.665,13.2,14.3,16.0,17.42,19.74,21.775,22.78,27.815,32.81,37.51,64.1],[-18.4,0.29,1.64,2.67,3.46,6.1,7.02,9.0,10.86,12.35,14.7,15.29,18.86,22.94,24.94,27.55,30.16,30.86,36.1,40.64,61.4],98],"2":[[-13.7,-0.44,1.0,1.87,2.28,3.3,4.04,4.965,5.78,6.8,9.15,11.145,13.44,15.17,17.36,19.825,22.82,27.935,35.52,43.56,54.5],[-30.1,-1.205,0.29,1.51,2.54,3.9,5.39,6.83,7.62,8.72,9.9,11.505,13.96,15.94,17.93,19.9,23.8,29.175,33.11,43.25,69.5],100],"3":[[-6.3,0.695,3.05,3.585,5.52,6.25,7.55,8.995,10.66,11.61,13.15,14.79,17.02,18.74,20.49,23.475,25.22,28.565,31.89,40.885,67.2],[-6.1,1.09,2.98,3.925,4.66,5.55,6.81,9.03,9.82,11.12,12.3,13.99,16.2,18.21,19.68,22.525,25.22,29.9,38.91,45.175,58.6],100],"4":[[-37.6,0.03,0.4,1.785,2.76,3.575,4.3,4.565,6.04,8.765,10.95,12.445,13.42,15.635,16.98,18.925,21.82,25.865,33.29,49.215,72.6],[-59.6,-1.495,0.2,0.8,2.12,4.95,6.24,7.295,9.1,10.915,13.4,14.945,17.24,19.9,23.29,27.375,32.18,35.92,41.51,53.425,61.6],100],"5":[[-29.9,-2.33,0.39,1.1,2.08,3.75,4.31,5.63,8.24,10.175,11.25,13.415,14.5,15.725,18.79,20.95,21.96,28.83,32.78,37.76,71.7],[-19.0,-2.32,0.09,1.07,2.4,4.825,6.47,7.765,8.7,10.62,11.55,13.17,14.98,16.3,19.75,24.3,26.6,30.905,35.01,46.665,82.0],100]},"at":{"all":[[0.0,0.2,0.3,0.4,0.5,0.5,0.6,0.7,0.8,0.8,0.9,0.9,1.0,1.1,1.3,1.4,1.6,1.8,2.3,3.11,12.0],null,499],"1":[[0.1,0.19,0.2,0.3,0.36,0.5,0.6,0.6,0.7,0.8,0.8,0.9,0.9,1.0,1.1,1.3,1.44,1.6,1.8,1.94,4.5],null,99],"2":[[0.1,0.295,0.4,0.485,0.5,0.6,0.7,0.8,0.8,0.9,1.0,1.045,1.2,1.4,1.5,1.7,2.02,2.33,3.8,5.805,12.0],null,100],"3":[[0.1,0.295,0.3,0.4,0.48,0.5,0.6,0.7,0.76,0.8,0.85,0.9,0.94,1.0,1.1,1.4,1.5,1.6,1.71,2.6,8.0],null,100],"4":[[0.0,0.2,0.4,0.4,0.6,0.7,0.7,0.8,0.8,0.9,0.95,1.1,1.24,1.3,1.4,1.6,1.82,2.315,2.5,3.005,5.3],null,100],"5":[[0.0,0.1,0.19,0.285,0.3,0.475,0.5,0.6,0.7,0.7,0.8,0.8,0.9,1.0,1.0,1.125,1.42,1.6,2.01,2.805,4.5],null,100]},"roe":{"all":[[-328.4,1.42,6.72,11.07,15.14,19.05,21.74,24.61,28.44,31.67,34.9,37.53,41.1,45.1,48.72,52.3,57.42,66.5,77.42,93.52,314.3],[-191.7,0.225,5.4,10.575,14.5,19.675,24.6,27.45,30.6,35.025,38.5,41.875,44.6,48.175,52.05,56.6,63.4,71.2,82.0,93.775,1254.4],487],"1":[[-11.0,10.0,12.6,19.175,22.9,25.275,29.15,33.525,36.3,37.175,41.4,44.0,46.2,47.925,57.3,64.875,75.4,86.3,92.35,101.2,184.0],[-31.4,11.52,18.76,23.6,25.96,29.8,33.46,36.16,38.68,41.9,43.2,46.06,47.92,51.94,55.48,63.5,68.54,83.56,89.78,94.2,150.2],96],"2":[[-328.4,4.2,6.06,9.42,13.18,15.1,19.32,26.42,30.64,33.34,36.6,39.14,43.04,45.32,48.88,51.6,53.62,58.04,63.3,83.26,97.1],[-59.9,0.52,4.54,9.14,12.82,18.0,22.92,26.24,31.06,35.12,38.7,39.8,41.68,46.04,52.04,54.5,60.68,64.04,72.26,91.94,329.5],97],"3":[[-65.5,3.04,13.49,18.145,19.5,20.625,21.9,26.795,29.16,32.02,36.1,39.33,40.98,44.11,48.26,49.65,53.54,56.425,66.51,77.495,114.4],[-29.5,5.795,10.59,13.025,15.54,19.075,20.96,25.145,28.26,29.11,35.25,42.2,43.78,46.455,49.23,50.95,58.26,63.82,72.4,84.135,112.7],100],"4":[[-44.0,0.46,3.86,7.68,11.74,15.1,17.8,21.88,23.7,24.52,27.3,32.32,36.2,41.18,50.52,52.8,58.28,70.4,82.64,100.46,314.3],[-26.3,-2.31,1.5,8.81,13.82,19.05,25.68,28.0,30.46,34.19,38.6,40.97,47.22,51.84,55.52,60.6,70.6,78.13,85.88,98.32,1254.4],97],"5":[[-9.9,0.18,2.1,7.72,10.52,14.2,16.36,21.32,24.78,28.42,31.0,33.74,36.98,40.16,45.52,48.7,56.82,67.06,74.02,83.82,126.1],[-191.7,-15.04,0.9,2.08,7.12,11.2,17.7,22.28,25.04,29.88,31.5,36.96,40.72,43.54,48.94,55.2,62.26,67.16,80.76,90.14,187.1],97]},"er":{"all":[[-35.3,6.5,9.24,14.31,17.28,21.0,25.9,28.935,32.18,34.46,38.1,41.285,45.5,49.81,53.27,58.425,61.16,66.27,70.91,78.965,99.5],null,488],"1":[[0.8,6.44,8.66,9.58,16.56,19.0,20.48,23.1,24.98,27.4,31.5,33.78,36.0,39.24,41.46,44.9,49.16,51.72,58.78,63.38,82.8],null,97],"2":[[1.9,5.44,7.36,9.98,15.56,19.9,23.08,26.26,28.6,31.66,33.6,37.88,40.24,46.48,50.18,54.1,59.34,62.94,68.68,74.6,91.8],null,97],"3":[[1.5,9.69,14.68,16.285,21.88,26.375,30.8,32.7,34.32,36.355,40.0,44.615,48.36,53.435,57.13,59.625,62.1,64.68,72.25,78.905,89.8],null,100],"4":[[-35.3,6.18,9.2,13.04,16.66,19.0,22.86,29.06,32.08,36.54,41.1,44.3,49.2,51.56,55.06,60.0,66.68,68.62,74.86,78.88,90.3],null,97],"5":[[-29.1,7.56,11.1,15.06,23.5,29.5,33.18,36.78,38.64,42.1,46.0,51.74,55.74,58.88,61.42,64.8,69.46,74.68,79.82,93.58,99.5],null,97]},"ex":{"all":[[1.0,142.0,443.0,949.0,1465.0,3041.0,4490.0,5736.0,8778.0,10199.0,13645.0,24790.0,36974.0,48734.0,67592.0,120834.0,186979.0,330031.0,480058.0,807629.0,4036107.0],[20.0,96.0,432.0,1100.0,2340.0,3181.0,3912.0,4879.0,7093.0,9900.0,14009.0,26784.0,38457.0,60815.0,88417.0,118599.0,234868.0,356170.0,437778.0,750339.0,4416321.0],161],"1":[[22.0,8300.15,9868.0,10214.6,13244.2,27519.5,44318.4,65038.8,87910.2,121417.95,131762.0,192146.35,223325.4,335891.8,356778.0,430426.75,549503.2,674700.65,861919.7,1036343.0,4036107.0],[20.0,2794.1,3912.0,11744.0,18011.2,39482.5,47243.4,78109.6,95282.6,113873.1,217030.0,284823.1,291543.0,356232.15,378888.0,435331.5,491503.8,648244.85,777018.3,1258822.5,4416321.0],68],"2":[[5.0,319.6,597.4,807.1,1720.4,3602.0,4033.0,5450.2,9898.0,14858.9,26603.0,28744.9,33539.8,41122.5,47927.8,50018.0,59024.6,66965.1,97871.8,173811.3,192277.0],[27.0,275.2,615.6,958.7,2116.8,2802.5,3406.4,3874.0,5787.4,10014.0,30735.0,34918.9,36873.6,42468.0,57766.6,66131.5,79950.2,106635.5,116391.4,157626.9,170845.0],35],"3":[[26.0,106.5,189.0,210.5,337.0,856.0,1090.0,1447.0,2998.0,4041.0,4616.0,5678.0,6594.0,8392.0,10147.0,10674.5,17354.0,19283.5,21818.0,27938.5,43080.0],[26.0,46.5,96.0,160.5,274.0,439.0,595.0,1206.0,1589.0,2606.0,3628.0,5233.5,7217.0,9382.5,10360.0,12545.5,14009.0,15333.5,17584.0,24648.5,31430.0],31],"4":[[117.0,138.6,382.6,758.0,926.6,1048.5,1214.0,1341.8,1555.2,2183.8,2578.0,2683.3,3967.8,4368.6,4455.6,4579.0,4673.6,4909.4,6020.4,8911.1,14033.0],[25.0,52.9,960.8,1574.1,2100.0,2341.0,2379.2,2535.5,3191.8,4881.5,4904.0,5192.9,5488.2,6263.1,6882.6,7231.0,7483.4,7925.6,8801.2,10233.1,14329.0],19],"5":[[1.0,43.7,86.4,123.95,130.6,137.25,176.2,295.9,415.6,692.65,1179.5,1666.35,1963.8,2119.2,2274.6,3173.25,4369.2,5565.15,6100.8,6526.4,6952.0],[82.0,102.65,123.3,192.4,552.2,912.0,1272.2,1633.4,1994.6,2295.8,2517.0,2738.2,2906.8,3035.95,3165.1,3426.75,3741.4,4056.05,4978.8,6002.9,7027.0],8]},"exg":{"all":[[-99.0,-78.0,-53.0,-48.0,-43.0,-34.0,-26.0,-18.0,-13.0,-9.0,-1.0,7.0,11.0,19.0,27.0,38.0,60.0,89.0,139.0,189.0,10207.0],null,161],"1":[[-74.0,-50.95,-45.2,-43.85,-35.0,-19.5,-13.9,-13.0,-11.0,-9.85,-3.5,0.0,5.4,11.65,16.7,24.5,35.4,46.8,142.9,152.0,328.0],null,68],"2":[[-91.0,-77.1,-49.6,-44.8,-40.6,-36.0,-32.8,-24.4,-21.8,-4.7,5.0,7.0,7.8,11.2,16.2,41.0,56.0,70.3,122.0,252.9,1353.0],null,35],"3":[[-70.0,-55.5,-46.0,-32.5,-31.0,-21.0,-10.0,-2.5,9.0,18.5,20.0,23.5,27.0,37.0,50.0,66.5,89.0,100.5,121.0,179.5,10207.0],null,31],"4":[[-99.0,-95.4,-87.8,-82.5,-70.2,-58.0,-52.2,-50.7,-46.8,-33.5,-29.0,-20.0,-16.6,11.3,51.2,76.5,96.6,121.8,404.6,1508.3,1664.0],null,19],"5":[[-99.0,-97.95,-96.9,-95.1,-88.8,-82.5,-72.0,-51.0,-30.0,-15.45,-9.5,-3.55,7.2,21.55,35.9,45.0,52.0,59.0,63.9,68.45,73.0],null,8]},"exr":{"all":[[0.0,0.0,1.0,2.0,4.0,6.0,7.0,9.65,10.0,13.55,17.5,19.45,22.0,27.0,29.3,33.0,39.0,41.15,52.2,78.1,93.0],[0.0,0.0,0.0,1.0,3.0,6.0,9.0,12.0,16.6,19.0,20.5,23.0,25.4,28.35,32.3,36.25,40.4,47.3,56.6,77.15,99.0],120],"1":[[5.0,6.0,7.9,9.35,10.0,10.5,14.0,17.0,18.6,19.0,20.0,22.0,27.0,29.7,31.0,38.5,41.2,57.9,78.2,86.55,93.0],[5.0,7.0,8.9,9.7,12.8,14.5,18.4,19.15,21.6,23.0,24.0,25.95,27.4,31.7,36.3,39.25,46.2,55.65,77.3,92.0,99.0],50],"2":[[0.0,0.0,0.0,0.0,1.0,1.25,2.0,2.0,4.0,6.65,9.5,11.7,15.4,23.1,28.6,32.5,40.0,40.45,45.6,48.3,52.0],[0.0,0.0,0.0,0.0,1.0,1.0,1.1,2.0,3.0,3.65,11.5,17.7,21.8,29.05,32.7,35.25,39.0,40.9,44.8,51.6,93.0],38],"4":[[0.0,1.0,1.1,2.3,4.2,5.25,6.0,6.0,7.2,9.45,11.5,13.0,16.6,19.65,20.7,25.5,27.0,27.85,35.2,37.9,68.0],[0.0,0.0,0.0,0.45,3.4,5.25,7.2,10.0,13.2,18.0,19.0,21.65,23.0,23.0,25.8,29.25,34.0,41.8,52.9,61.6,62.0],22],"5":[[1.0,1.0,1.0,1.35,1.8,2.0,2.0,2.45,3.8,5.9,14.0,22.1,27.0,31.5,33.9,35.25,44.0,62.0,77.2,82.6,88.0],[0.0,0.0,0.0,0.0,0.0,0.25,0.7,3.1,9.4,15.25,17.5,19.75,20.4,20.85,23.1,26.25,36.4,55.3,70.3,71.65,73.0],10]},"expc":{"all":[[1.0,1.0,2.0,5.0,8.0,10.0,12.0,14.5,18.0,22.0,27.0,32.5,43.0,54.5,69.0,95.5,125.0,190.0,276.0,392.5,1780.0],null,111],"1":[[5.0,10.0,11.9,14.35,15.8,20.0,22.0,27.3,31.2,45.4,61.5,94.5,99.8,124.7,139.0,196.5,240.2,283.8,340.1,458.85,694.0],null,50],"2":[[1.0,1.0,2.0,2.0,7.0,7.5,9.0,10.5,18.0,22.5,26.0,28.5,34.0,47.5,56.0,62.5,71.0,80.5,100.0,251.5,1780.0],null,31],"4":[[1.0,1.0,1.9,2.85,3.0,3.75,4.7,6.3,10.0,12.55,13.5,14.0,15.6,18.0,21.6,30.75,34.8,43.05,66.4,237.45,512.0],null,20],"5":[[1.0,1.0,1.0,1.35,1.8,2.25,2.7,3.3,4.2,5.15,6.5,7.85,8.4,8.85,17.4,30.0,38.2,40.9,44.5,51.25,58.0],null,10]},"icr":{"all":[[-39.1,0.0,0.9,1.5,2.02,2.525,2.93,3.7,4.7,5.545,6.5,8.0,10.2,13.665,18.77,23.625,33.56,56.15,112.93,366.87,2075705.4],[-154.5,0.0,0.59,1.285,1.98,2.6,3.5,4.265,5.1,6.055,7.1,9.4,12.04,14.575,21.53,30.425,37.92,61.96,101.14,211.68,3010.2],382],"1":[[-1.2,0.0,0.0,0.0,1.8,2.4,3.0,3.9,4.6,5.0,5.9,6.0,6.8,8.3,10.2,16.0,20.5,26.8,42.1,127.0,2075705.4],[-0.6,0.0,0.0,0.12,1.22,2.4,4.08,4.66,5.28,6.08,6.9,7.8,9.4,11.2,14.36,22.2,24.0,32.36,48.96,121.0,609.8],81],"2":[[-39.1,-0.12,0.8,1.5,1.76,2.1,2.4,2.93,3.2,3.7,4.5,5.39,5.76,6.98,9.56,12.35,21.7,30.65,58.5,97.16,1206.7],[-85.3,0.14,0.68,1.31,2.16,2.55,3.02,3.3,4.12,4.79,6.1,6.57,7.86,12.23,14.8,21.65,31.2,39.78,60.36,252.41,3010.2],79],"3":[[-0.6,1.23,2.11,2.43,2.9,4.1,4.8,6.24,7.68,8.0,9.25,12.16,14.98,20.265,23.32,30.65,35.8,91.92,105.54,274.735,4609.2],[-154.5,1.35,1.7,2.025,2.5,3.0,3.5,3.875,4.5,5.8,6.9,9.35,11.5,13.1,15.25,20.55,39.2,61.1,86.85,253.175,1727.3],82],"4":[[-32.6,0.845,1.1,1.435,1.96,2.225,2.6,3.0,3.6,4.41,5.45,7.38,11.16,13.54,17.62,23.925,35.76,57.79,215.43,759.385,7390.4],[-4.0,-0.325,1.2,2.125,2.4,3.3,4.5,5.45,5.8,7.875,10.0,13.525,15.4,21.475,26.25,33.625,51.4,80.1,100.55,137.3,2431.2],70],"5":[[-23.5,-0.175,0.6,1.175,1.94,2.65,3.15,5.16,7.96,9.55,10.95,13.67,20.58,25.865,38.3,58.55,106.76,140.395,374.49,951.79,20489.7],[-91.3,-1.025,0.5,0.775,1.0,1.5,2.8,4.15,5.1,7.025,9.7,13.55,17.4,30.925,37.55,55.825,83.7,105.025,127.4,294.7,431.0],70]},"dr":{"all":[[0.0,0.22,0.31,0.36,0.4,0.42,0.48,0.51,0.544,0.585,0.615,0.64,0.67,0.7,0.73,0.77,0.818,0.848,0.909,0.94,1.44],[0.03,0.21,0.26,0.32,0.37,0.42,0.46,0.493,0.52,0.56,0.585,0.61,0.64,0.686,0.73,0.77,0.82,0.848,0.9,0.959,1.74],382],"1":[[0.17,0.36,0.41,0.46,0.51,0.53,0.57,0.59,0.61,0.64,0.68,0.73,0.73,0.77,0.8,0.82,0.84,0.91,0.92,0.95,1.44],[0.1,0.29,0.36,0.4,0.46,0.5,0.52,0.55,0.56,0.59,0.61,0.64,0.68,0.73,0.79,0.83,0.87,0.92,0.95,0.96,1.74],81],"2":[[0.08,0.259,0.318,0.37,0.41,0.475,0.508,0.533,0.59,0.611,0.65,0.66,0.706,0.72,0.74,0.78,0.804,0.843,0.912,0.943,1.04],[0.17,0.228,0.326,0.38,0.42,0.435,0.5,0.536,0.572,0.6,0.64,0.678,0.714,0.74,0.78,0.805,0.82,0.883,0.91,0.942,1.27],79],"3":[[0.16,0.221,0.32,0.361,0.392,0.41,0.443,0.473,0.54,0.56,0.6,0.64,0.652,0.67,0.687,0.708,0.756,0.817,0.849,0.86,0.99],[0.03,0.191,0.27,0.323,0.376,0.45,0.473,0.5,0.536,0.565,0.58,0.6,0.62,0.64,0.707,0.73,0.786,0.838,0.849,0.87,0.99],82],"4":[[0.1,0.214,0.259,0.324,0.33,0.4,0.47,0.49,0.51,0.55,0.575,0.609,0.664,0.689,0.719,0.792,0.83,0.85,0.911,0.941,1.25],[0.11,0.22,0.259,0.28,0.306,0.355,0.414,0.462,0.476,0.49,0.525,0.569,0.584,0.63,0.688,0.758,0.78,0.836,0.862,0.965,1.02],70],"5":[[0.0,0.119,0.219,0.303,0.348,0.38,0.397,0.411,0.466,0.521,0.575,0.59,0.624,0.639,0.673,0.7,0.724,0.809,0.87,0.942,1.18],[0.07,0.139,0.22,0.25,0.288,0.34,0.367,0.402,0.43,0.52,0.535,0.589,0.618,0.666,0.683,0.69,0.736,0.817,0.831,0.92,0.97],70]},"mv":{"all":[[6985.0,19310.1,29441.1,48300.0,66980.2,74519.25,98484.1,112656.0,144721.6,161970.0,211835.5,239483.8,260660.6,334235.75,419424.0,543129.0,872496.0,1164418.65,1356002.0,2419872.75,7230600.0],[9220.0,29500.56,36109.06,42793.0,56160.0,64465.0,89536.32,113369.58,146568.0,172312.33,210540.0,268508.46,304500.0,355719.0,395573.28,533038.75,883800.0,1011870.0,1451920.0,1707849.0,8482500.0],98],"1":[[37410.0,53276.5,71840.0,104864.7,136956.8,161400.0,204546.6,233552.4,247184.8,303094.2,363880.0,435171.1,503962.4,613667.5,996806.4,1153339.0,1243567.8,1470138.0,1965439.0,2633403.0,7230600.0],[42030.0,58690.75,76480.5,100211.555,149784.0,173676.35,209116.0,266506.8,303060.0,329870.7,376218.0,427130.365,526550.32,742140.0,919861.01,985700.475,1229530.8,1455455.0,1603724.31,1877332.0,8482500.0],63],"2":[[6985.0,15163.7,18364.8,19452.9,22864.6,24968.0,31710.4,38899.1,55220.0,69729.1,74059.0,77557.2,99489.4,110208.0,129650.4,151304.0,159292.8,217586.2,264481.8,311250.0,421360.0],[9220.0,20205.99,23832.0,30238.53,32268.74,34953.9,36208.6,36803.81,40901.4,46418.76,56550.0,64631.0,78494.88,98408.25,119318.88,132340.15,168020.0,183747.28,249596.04,299281.5,356025.0],35]},"mret":{"all":[[-68.0,1.0,7.8,10.0,11.0,12.0,13.4,16.0,18.0,19.0,21.0,22.9,24.0,28.0,32.0,35.0,39.4,45.3,54.2,74.8,461.0],[-52.0,0.6,3.0,7.0,9.6,11.5,13.0,13.0,15.0,15.0,16.0,17.0,18.8,21.0,23.6,26.5,30.8,35.6,45.2,54.9,108.0],99],"1":[[-68.0,2.9,10.0,11.0,12.0,14.0,15.9,18.0,19.0,20.35,22.5,24.65,28.8,33.95,35.1,39.25,45.0,52.1,65.8,105.45,461.0],[-41.0,3.0,7.6,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,18.65,21.8,24.95,30.0,32.25,35.8,40.0,49.8,63.0,108.0],64],"2":[[-9.0,1.0,2.4,7.1,8.8,10.5,11.2,12.0,13.0,16.0,19.0,19.7,21.4,23.0,23.8,26.0,28.2,31.7,37.2,46.3,68.0],[-52.0,-0.8,1.0,2.1,5.4,8.0,9.2,10.0,12.0,13.0,13.0,14.7,15.0,16.0,18.4,21.0,22.2,24.8,26.8,34.8,54.0],35]},"pe":{"all":[[1.5,2.5,3.04,3.4,4.04,4.275,4.6,4.89,5.38,5.715,5.95,6.385,7.22,8.0,8.7,9.45,10.3,12.09,12.86,30.175,923.6],[-20.2,0.0,2.3,3.505,3.72,4.0,4.63,5.5,5.76,6.33,6.85,7.455,7.9,8.755,8.9,9.525,10.02,11.395,21.6,40.72,183.6],88],"1":[[2.5,2.8,3.08,3.335,3.4,4.125,4.51,5.015,5.58,5.805,5.9,6.295,6.84,7.71,8.28,9.15,9.64,11.21,12.13,12.61,66.9],[0.0,2.345,3.26,3.6,3.9,4.25,4.57,5.515,5.6,6.105,6.4,6.79,7.7,8.225,8.63,8.875,9.64,9.865,11.32,21.625,33.7],50],"2":[[1.5,2.455,2.99,3.92,4.18,4.5,4.61,4.795,5.24,5.595,6.0,6.78,7.44,8.32,8.79,10.125,12.0,17.32,28.95,71.375,923.6],[-20.2,0.0,0.0,2.21,3.54,4.0,4.92,5.48,6.4,7.13,7.35,8.15,8.82,8.92,9.48,11.0,13.02,22.5,45.79,88.31,183.6],38]},"pb":{"all":[[0.2,0.3,0.5,0.7,0.9,1.0,1.1,1.3,1.3,1.5,1.9,2.2,2.5,2.8,3.2,3.3,3.9,4.5,6.7,8.0,9.9],[-0.8,0.0,0.41,0.715,1.0,1.125,1.33,1.635,1.8,1.9,2.15,2.4,2.66,3.1,3.57,4.175,5.1,5.6,6.3,7.095,32.5],101],"1":[[0.2,0.21,0.4,0.53,0.8,0.9,1.0,1.1,1.3,1.67,1.9,2.2,2.4,2.53,2.8,3.25,3.66,4.44,6.38,7.38,9.5],[-0.8,0.3,0.43,0.745,0.96,1.1,1.29,1.605,1.8,1.9,2.1,2.265,2.48,2.89,3.1,3.85,5.3,5.6,6.3,6.94,32.5],63],"2":[[0.3,0.585,0.84,0.9,1.14,1.225,1.3,1.3,1.4,1.5,1.95,2.31,3.04,3.2,3.29,3.7,4.08,5.065,6.53,8.12,9.9],[0.0,0.0,0.42,0.755,1.04,1.225,1.4,1.78,1.8,1.93,2.4,2.705,3.5,3.625,4.19,4.475,4.66,5.38,6.09,9.465,15.3],38]},"nca":{"all":[[2.1,7.2,11.69,15.29,21.24,24.325,26.03,28.7,30.48,33.145,36.8,40.8,43.28,47.265,52.88,57.5,60.28,65.055,66.79,72.965,94.7],null,142],"2":[[4.8,11.81,15.44,16.84,25.3,26.05,28.74,29.35,31.22,32.99,33.4,35.64,39.18,41.26,46.84,48.1,50.88,57.37,60.96,66.12,72.3],null,35],"3":[[7.2,10.31,11.38,19.54,21.7,23.85,24.34,24.99,27.36,30.94,31.4,34.5,40.08,42.45,43.28,54.25,61.94,67.4,71.64,75.04,84.5],null,39],"4":[[2.9,6.24,7.2,7.765,12.66,17.975,23.54,28.64,32.52,35.56,38.45,42.635,53.68,56.03,58.94,60.075,64.5,65.29,65.93,67.475,73.0],null,38],"5":[[2.1,12.95,14.22,21.99,24.92,27.15,28.56,30.785,40.86,43.19,45.05,45.675,48.38,51.615,56.24,57.5,60.84,65.015,71.92,75.31,94.7],null,30]},"pg":{"all":[[-98.76,-60.131,-35.035,-20.95,-12.086,1.032,8.345,18.475,28.94,40.151,47.65,56.292,64.368,71.077,93.642,111.5,142.342,196.905,297.478,498.143,17632.32],null,230],"2":[[-78.15,-55.39,-38.59,-29.885,-15.904,-10.59,-2.875,6.576,11.918,18.362,24.92,43.685,52.056,56.634,66.702,73.833,100.182,132.635,198.487,492.189,1057.74],null,92],"3":[[20.65,30.902,39.303,44.861,51.908,59.105,62.469,65.878,69.5,89.643,99.555,106.755,112.532,122.269,171.976,213.175,275.324,309.126,338.98,551.935,17632.32],null,50],"5":[[-98.76,-84.168,-50.946,-34.16,-23.978,-16.503,-5.057,2.005,8.872,20.516,36.32,40.175,44.304,57.393,76.333,95.053,136.236,161.822,277.026,441.677,12527.6],null,88]}},"S03":[6635094,5734139,4997295,4459177,4437365,4194386,3607521,3521710,3206509,2726481,2390194,1931778,1828540,1774735,1746106,1640616,1521172,1410756,1341742,1310435,1172511,1030022,974698,947311,795411,786637,766308,756154,704314,698670,675845,641168,640424,636068,627188,621611,596933,596231,572166,556032,555430,546170,545262,543061,527652,527650,490916,486820,458865,455067,454616,446152,442446,437165,404805,398109,394400,392008,368391,346187,332096,331577,330607,329017,327908,326136,316731,313037,310912,310752,305630,303724,302269,284135,281249,276044,273402,268112,259244,258412,254024,246985,237823,228545,226748,224433,220602,215993,210798,207991,205818,205027,202758,201625,200265,199821,195988,195235,195103,192266,190963,190881,190274,182653,180002,177593,176836,175767,175128,171527,169442,166729,166456,162842,159001,155051,154563,145860,145586,144509,144447,140135,133631,132911,132230,130752,127481,123355,118142,118076,117348,116599,115615,115323,114246,112637,109669,106190,102112,98066,97535,95496,93350,92101,89309,87599,84048,81433,78711,77978,77756,76828,76617,75992,74205,73087,72413,71032,69203,69094,67419,66508,65632,64460,62379,61692,60105,59561,58732,58666,58534,57483,56535,55294,54530,53831,52964,52365,51757,50784,50695,50592,49913,49088,48893,48679,48356,48251,46368,45373,44758,44247,43681,43582,41519,40959,40516,39114,38941,38867,38546,38367,38170,37175,36817,36632,36217,33841,33788,32882,32237,32235,31932,31214,31203,30584,30495,30378,30312,30291,30291,30056,29761,29720,29181,27913,27391,27278,26985,26896,26530,26088,25630,25568,25186,24618,24146,23455,23309,23182,22966,22921,22816,22640,22618,22421,22157,21579,21068,20911,20546,20093,19959,19672,19499,19384,19189,19140,19119,19031,18792,18751,18693,18037,17822,17806,17706,17440,17155,17129,17122,16030,15862,15707,15677,15580,15477,15286,15268,14668,14653,14646,14608,14201,14034,14012,14004,13604,13575,13522,13378,13289,13082,13022,12935,12809,12674,12673,12606,12407,12370,12245,12226,12143,11972,11647,11466,11378,11376,11225,11180,11128,10874,10825,10637,10634,10531,10483,10340,10322,10318,10311,10274,10143,10120,10083,9880,9804,9801,9714,9654,9630,9502,9442,9408,9384,9196,9004,9002,8975,8876,8744,8724,8723,8617,8566,8438,8282,8205,8111,8051,7943,7901,7879,7798,7756,7617,7569,7519,7409,7385,7335,7329,7214,7178,7091,7080,7040,7015,6970,6888,6880,6837,6808,6799,6792,6751,6728,6678,6602,6590,6538,6461,6415,6412,6407,6382,6336,6250,6220,6210,6154,5988,5981,5882,5881,5840,5803,5762,5712,5638,5633,5597,5578,5570,5506,5441,5422,5358,5332,5289,5289,5268,5268,5232,5103,5073,5012,4981,4941,4888,4878,4874,4851,4769,4762,4696,4687,4660,4640,4635,4566,4559,4521,4496,4476,4468,4457,4436,4428,4414,4408,4352,4338,4330,4194,4184,4183,4170,4152,4122,4100,4021,4007,3979,3975,3918,3909,3905,3894,3869,3863,3837,3829,3776,3749,3685,3672,3630,3615,3594,3571,3561,3559,3466,3462,3426,3356,3355,3350,3319,3293,3272,3259,3225,3152,3141,3116,3111,3077,3069,3039,3038,3033,3029,3017,3016,3015,3007,3002],"S02":[4634572,3992019,3917250,2814492,3425014,3032991,2772691,3017828,2235235,2073233,1472189,1291621,1429626,1113894,1192444,1130107,1222869,771164,1035843,1014938,783026,644842,842491,613857,508241,551380,559637,544832,416993,656837,312528,460389,528857,431430,639558,514595,412799,223706,609338,286492,394310,431098,535016,373559,341231,391349,302619,356751,390768,323996,335148,348744,380500,392362,288601,292504,252802,338087,331176,324563,343058,290966,295744,300711,309442,280241,242238,239469,226146,221214,184415,216818,277919,267671,197308,214528,199609,193717,214239,191373,170416,171387,161645,145772,212502,172161,152469,169623,166338,166884,158970,168147,177938,217109,156418,134709,293700,142485,144166,185398,152344,117728,70125,133096,144512,152070,111264,119211,123593,93331,129104,160892,108826,86980,111714,107452,124449,214381,138708,122991,101188,145765,101000,94468,99847,90191,133237,108802,83220,79961,60744,94542,103174,90869,74377,58311,100024,80135,77369,60292,71035,50753,35987,81812,91172,55886,51117,81492,47355,43136,54543,69112,51575,43757,57265,42722,84256,59360,54961,56766,29523,41863,43331,42766,36730,53746,32644,40959,33546,44265,42430,46612,37093,55514,30510,48376,31519,39214,17231,42312,30912,39238,37943,38514,19783,44603,44358,30748,12678,25831,35456,16209,28446,46364,34522,32247,31718,30134,29256,23263,29238,29624,26416,9383,27418,36020,16175,25031,10648,21323,23707,39954,21634,21701,23410,24885,18652,22306,23583,21817,23429,14411,14687,22742,23847,21024,21292,9541,13212,20392,4455,18894,15545,20483,13497,20873,17306,3726,14796,16910,15734,12706,15555,14129,17258,15279,18736,14003,12380,14186,11164,14351,12969,13171,11323,8129,11140,15627,8274,18998,12616,14781,15877,13341,14526,15243,11238,12877,10250,13320,9335,27925,9661,10412,11422,13972,11015,12477,11069,14474,11718,11962,10950,12397,10891,7088,11447,8704,11421,13084,4262,6214,10105,9700,10860,9840,4088,8823,10494,14519,6409,13260,4426,10938,9350,3862,9494,4561,11332,8801,10184,6040,7725,10252,318,7967,10085,5388,7798,10610,7072,9382,8366,9169,4417,4860,9276,8720,7570,7050,8274,9113,19793,7636,5972,9436,5195,7251,9867,9180,6610,6189,2730,11500,6985,28632,9682,6395,7957,5339,10459,4476,6265,4644,8815,6522,4956,772,12386,5515,5718,6203,8073,6397,4047,5232,4641,6851,5790,6630,895,5405,5114,4487,6759,4890,3831,5256,8340,2131,5985,4518,31340,4519,7088,7291,3182,17806,4270,4604,3036,3806,2464,5118,5810,1656,5322,4431,3747,3288,4304,5536,5816,4566,3326,4876,5711,4339,1973,4169,3245,3398,6260,2930,3460,3694,3980,3455,3632,4636,3607,3553,3765,4002,3316,2658,1805,4207,3662,2091,4490,8738,6463,3433,6062,2297,6925,3678,3032,4286,1540,3998,2763,3472,2988,2766,2422,2982,3486,1314,2732,2222,2209,2687,3043,2572,4261,3047,1730,2550,4596,2623,1218,2785,2614,2756,2514,1668,2396,1428,1379,3320,4885,3839,2121,839,2220,3189,2143,2606,2235,3153,2374,2938,2687,2151,2272,1522,6808,2955,4177,1365,2048,2251,3084,1608,1694,3228,2076,2132],"G":[{"n":"بانکها و موسسات اعتباری","k":13,"s":18444223.0,"g":40.69,"va":6605832.0,"p":4163470.0,"e":129952.0,"a":101128843.0,"ros":22.57,"roa":4.12,"roe":31.48,"ex":178062.0,"cr":null,"tp":1.26,"tfp":2.7,"lp":3.85,"kp":9.07},{"n":"فرآورده های نفتی","k":22,"s":18277642.0,"g":39.94,"va":2548719.0,"p":1655527.0,"e":37675.0,"a":11528844.0,"ros":9.06,"roa":14.36,"roe":43.58,"ex":6986033.0,"cr":0.97,"tp":1.1,"tfp":2.85,"lp":6.95,"kp":4.84},{"n":"پتروشیمی","k":22,"s":15654640.0,"g":44.62,"va":5124284.0,"p":3586551.0,"e":70488.0,"a":18496995.0,"ros":22.91,"roa":19.39,"roe":58.41,"ex":9764605.0,"cr":0.78,"tp":1.28,"tfp":3.33,"lp":6.67,"kp":6.66},{"n":"فلزات آهنی","k":35,"s":13356422.0,"g":14.49,"va":4820619.0,"p":2552978.0,"e":169348.0,"a":24493338.0,"ros":19.11,"roa":10.42,"roe":24.87,"ex":3404462.0,"cr":0.93,"tp":1.22,"tfp":2.13,"lp":4.52,"kp":4.01},{"n":"شرکتهای چند رشته ای صنعتی","k":13,"s":12832252.0,"g":39.59,"va":4666199.0,"p":2792689.0,"e":143499.0,"a":32294012.0,"ros":21.76,"roa":8.65,"roe":34.88,"ex":2774421.0,"cr":1.12,"tp":1.27,"tfp":2.49,"lp":5.64,"kp":4.46},{"n":"وسایط نقلیه و قطعات خودرو","k":22,"s":7740645.0,"g":29.95,"va":1477668.0,"p":-185728.0,"e":155166.0,"a":6553288.0,"ros":-2.4,"roa":-2.83,"roe":16.93,"ex":19249.0,"cr":0.65,"tp":0.98,"tfp":0.89,"lp":1.4,"kp":2.43},{"n":"فلزات غیرآهنی","k":11,"s":2318291.0,"g":49.86,"va":1337334.0,"p":962582.0,"e":32917.0,"a":3613906.0,"ros":41.52,"roa":26.64,"roe":45.9,"ex":981602.0,"cr":1.33,"tp":1.69,"tfp":3.57,"lp":4.99,"kp":12.55},{"n":"فروشگاه ها","k":6,"s":2156137.0,"g":67.73,"va":219268.0,"p":57115.0,"e":30064.0,"a":797996.0,"ros":2.65,"roa":7.16,"roe":63.66,"ex":8475.0,"cr":0.82,"tp":1.03,"tfp":1.35,"lp":2.11,"kp":3.76},{"n":"اکتشاف،استخراج و خدمات جنبی","k":25,"s":2102732.0,"g":33.68,"va":1044201.0,"p":661169.0,"e":31508.0,"a":3621342.0,"ros":31.44,"roa":18.26,"roe":52.83,"ex":228737.0,"cr":1.21,"tp":1.45,"tfp":2.73,"lp":4.71,"kp":6.46},{"n":"موسسات بیمه ای","k":17,"s":2068105.0,"g":63.78,"va":249596.0,"p":172273.0,"e":9800.0,"a":2265176.0,"ros":8.33,"roa":7.61,"roe":36.0,"ex":0.0,"cr":null,"tp":1.09,"tfp":3.23,"lp":3.69,"kp":25.72},{"n":"محصولات غذایی و آشامیدنی","k":27,"s":1759856.0,"g":27.16,"va":583772.0,"p":297360.0,"e":43117.0,"a":1363225.0,"ros":16.9,"roa":21.81,"roe":52.2,"ex":156134.0,"cr":1.29,"tp":1.2,"tfp":2.04,"lp":2.72,"kp":8.17},{"n":"شرکت های پیمانکاری","k":20,"s":1436519.0,"g":25.2,"va":379751.0,"p":160268.0,"e":34300.0,"a":2334602.0,"ros":11.16,"roa":6.86,"roe":32.43,"ex":161770.0,"cr":1.03,"tp":1.12,"tfp":1.73,"lp":2.31,"kp":6.9},{"n":"حمل و نقل و خدمات وابسته","k":21,"s":1343150.0,"g":35.93,"va":559001.0,"p":315830.0,"e":13229.0,"a":1595224.0,"ros":23.51,"roa":19.8,"roe":45.2,"ex":0.0,"cr":1.36,"tp":1.3,"tfp":2.3,"lp":4.59,"kp":4.61},{"n":"رایانه و فعالیتهای وابسته","k":27,"s":1193435.0,"g":37.07,"va":435002.0,"p":148738.0,"e":32862.0,"a":1205010.0,"ros":12.46,"roa":12.34,"roe":27.85,"ex":48.0,"cr":1.09,"tp":1.14,"tfp":1.52,"lp":2.01,"kp":6.19},{"n":"توزیع و پخش","k":10,"s":1023668.0,"g":29.74,"va":104676.0,"p":28977.0,"e":10430.0,"a":582012.0,"ros":2.83,"roa":4.98,"roe":24.9,"ex":0.0,"cr":1.02,"tp":1.03,"tfp":1.38,"lp":1.87,"kp":5.35},{"n":"خدمات بازرگانی","k":23,"s":879357.0,"g":36.76,"va":132122.0,"p":55082.0,"e":8123.0,"a":829754.0,"ros":6.26,"roa":6.64,"roe":19.09,"ex":115093.0,"cr":1.08,"tp":1.07,"tfp":1.71,"lp":2.65,"kp":4.85},{"n":"انرژی","k":19,"s":861869.0,"g":16.77,"va":470610.0,"p":380827.0,"e":6782.0,"a":2025410.0,"ros":44.19,"roa":18.8,"roe":45.34,"ex":0.0,"cr":0.84,"tp":1.72,"tfp":5.24,"lp":10.69,"kp":10.29},{"n":"سرمایه گذاری های مالی","k":18,"s":817267.0,"g":20.17,"va":790955.0,"p":710134.0,"e":4523.0,"a":2890569.0,"ros":86.89,"roa":24.57,"roe":32.19,"ex":36974.0,"cr":2.93,"tp":4.97,"tfp":9.79,"lp":26.08,"kp":15.66},{"n":"سیمان","k":12,"s":655803.0,"g":35.17,"va":387038.0,"p":252244.0,"e":18463.0,"a":699163.0,"ros":38.46,"roa":36.08,"roe":73.18,"ex":209682.0,"cr":1.59,"tp":1.57,"tfp":2.87,"lp":3.51,"kp":15.72},{"n":"ماشین آلات، تجهیزات و صنایع فلزی","k":17,"s":496853.0,"g":55.13,"va":175408.0,"p":96990.0,"e":10054.0,"a":693846.0,"ros":19.52,"roa":13.98,"roe":30.01,"ex":153082.0,"cr":1.39,"tp":1.24,"tfp":2.24,"lp":3.22,"kp":7.34},{"n":"محصولات شیمیایی و بهداشتی","k":11,"s":489261.0,"g":53.35,"va":182395.0,"p":113530.0,"e":7506.0,"a":500381.0,"ros":23.2,"roa":22.69,"roe":51.06,"ex":124081.0,"cr":1.45,"tp":1.29,"tfp":2.65,"lp":4.37,"kp":6.71},{"n":"لاستیک و پلاستیک","k":9,"s":348388.0,"g":29.76,"va":117049.0,"p":51444.0,"e":7590.0,"a":359029.0,"ros":14.77,"roa":14.33,"roe":57.63,"ex":35252.0,"cr":1.33,"tp":1.17,"tfp":1.78,"lp":2.84,"kp":4.81},{"n":"ارتباطات و مخابرات","k":6,"s":249338.0,"g":24.69,"va":67649.0,"p":21968.0,"e":4563.0,"a":287995.0,"ros":8.81,"roa":7.63,"roe":18.21,"ex":0.0,"cr":0.88,"tp":1.1,"tfp":1.48,"lp":2.1,"kp":5.0},{"n":"خدمات عمومی، رفاهی و گردشگری","k":11,"s":240762.0,"g":66.31,"va":126790.0,"p":10370.0,"e":29165.0,"a":119279.0,"ros":4.31,"roa":8.69,"roe":36.71,"ex":0.0,"cr":1.18,"tp":1.04,"tfp":1.09,"lp":1.1,"kp":75.63},{"n":"کشاورزی، دامپروری و خدمات وابسته","k":14,"s":227723.0,"g":23.26,"va":65515.0,"p":20161.0,"e":5323.0,"a":217528.0,"ros":8.85,"roa":9.27,"roe":22.23,"ex":147.0,"cr":0.9,"tp":1.09,"tfp":1.44,"lp":1.75,"kp":8.25},{"n":"ساختمان و مهندسی عمران","k":13,"s":194521.0,"g":54.39,"va":88911.0,"p":68981.0,"e":2636.0,"a":413471.0,"ros":35.46,"roa":16.68,"roe":32.93,"ex":0.0,"cr":1.73,"tp":1.53,"tfp":4.46,"lp":6.81,"kp":12.94},{"n":"لوازم خانگی و الکترونیکی","k":8,"s":116713.0,"g":50.83,"va":35877.0,"p":17716.0,"e":2806.0,"a":120669.0,"ros":15.18,"roa":14.68,"roe":37.09,"ex":3645.0,"cr":1.35,"tp":1.17,"tfp":1.98,"lp":3.1,"kp":5.44},{"n":"محصولات کانی غیر فلزی (بجز سیمان)","k":13,"s":100132.0,"g":25.88,"va":43415.0,"p":14366.0,"e":4355.0,"a":157908.0,"ros":14.35,"roa":9.1,"roe":26.69,"ex":29776.0,"cr":1.14,"tp":1.16,"tfp":1.49,"lp":2.18,"kp":4.75},{"n":"سایر شرکت ها","k":1,"s":95496.0,"g":88.16,"va":9746.0,"p":952.0,"e":1261.0,"a":161257.0,"ros":1.0,"roa":0.59,"roe":18.24,"ex":67.0,"cr":1.09,"tp":1.01,"tfp":1.11,"lp":1.71,"kp":3.15},{"n":"واسطه گری های مالی","k":11,"s":71566.0,"g":-26.73,"va":56675.0,"p":23577.0,"e":1591.0,"a":361691.0,"ros":32.94,"roa":6.52,"roe":25.46,"ex":0.0,"cr":1.17,"tp":1.35,"tfp":1.71,"lp":5.15,"kp":2.57},{"n":"خدمات فنی و مهندسی","k":8,"s":64502.0,"g":55.77,"va":50139.0,"p":17058.0,"e":5561.0,"a":76736.0,"ros":26.45,"roa":22.23,"roe":46.3,"ex":0.0,"cr":1.47,"tp":1.36,"tfp":1.52,"lp":1.6,"kp":29.5},{"n":"صنایع سلولزی","k":8,"s":52788.0,"g":34.91,"va":14002.0,"p":1779.0,"e":2158.0,"a":190209.0,"ros":3.37,"roa":0.94,"roe":1.1,"ex":1090.0,"cr":1.16,"tp":1.03,"tfp":1.15,"lp":1.4,"kp":6.35},{"n":"مواد و محصولات دارویی","k":7,"s":37695.0,"g":19.05,"va":17363.0,"p":6313.0,"e":1101.0,"a":53514.0,"ros":16.75,"roa":11.8,"roe":35.04,"ex":7298.0,"cr":1.61,"tp":1.2,"tfp":1.57,"lp":2.71,"kp":3.74}]}</script>
+<script type="application/json" id="co-data">[{"name":"مس سپیدکوه","hold":1,"prov":"کرمان","own":"عمومی غیردولتی","listed":1,"s":822994,"g":54.3,"emp":12038,"ex":451783,"cr":1.42,"nca":63,"cfos":0.31,"icr":38,"pe":6.1,"mret":31,"va":66.382,"lab":16.98,"cap":6.702,"at":0.5442,"er":60.828,"p":{"va":68.03,"lab":16.66,"cap":6.48,"at":0.564,"er":63.35,"emp":11314,"ex":500864,"cr":1.27,"cfos":0.335,"icr":44.9,"pe":5.2,"mret":22.8,"nca":62.6}},{"name":"کاتد مس دنا","hold":0,"prov":"کهگیلویه و بویراحمد","own":"خصوصی","listed":1,"s":347744,"g":60.4,"emp":4174,"ex":205356,"cr":1.55,"nca":58,"cfos":0.27,"icr":44,"pe":5.4,"mret":27,"va":63.271,"lab":14.983,"cap":7.66,"at":0.6232,"er":64.752,"p":{"va":61.99,"lab":14.43,"cap":7.65,"at":0.64,"er":67.87,"emp":4043,"ex":158478,"cr":1.65,"cfos":0.226,"icr":41.7,"pe":6.2,"mret":20.4,"nca":59.8}},{"name":"آلومینیوم البرز","hold":1,"prov":"قزوین","own":"خصوصی","listed":1,"s":255012,"g":43.4,"emp":3495,"ex":100624,"cr":1.28,"nca":61,"cfos":0.22,"icr":17,"pe":6.8,"mret":22,"va":53.936,"lab":23.972,"cap":9.575,"at":0.6495,"er":53.96,"p":{"va":49.77,"lab":22.96,"cap":10.45,"at":0.706,"er":56.17,"emp":3474,"ex":89883,"cr":1.15,"cfos":0.187,"icr":18.0,"pe":5.5,"mret":21.3,"nca":59.5}},{"name":"روی و سرب زاگرس","hold":0,"prov":"زنجان","own":"خصوصی","listed":1,"s":166917,"g":48.3,"emp":2427,"ex":77009,"cr":1.61,"nca":49,"cfos":0.26,"icr":29,"pe":5.2,"mret":35,"va":58.084,"lab":20.976,"cap":7.66,"at":0.7724,"er":62.79,"p":{"va":52.81,"lab":19.94,"cap":7.53,"at":0.788,"er":61.92,"emp":2289,"ex":66968,"cr":1.67,"cfos":0.264,"icr":22.4,"pe":5.8,"mret":32.6,"nca":49.6}},{"name":"فرآوری فلزات سهند","hold":0,"prov":"آذربایجان شرقی","own":"خصوصی","listed":0,"s":139097,"g":33.0,"emp":2815,"ex":22589,"cr":1.09,"nca":66,"cfos":0.14,"icr":6.5,"pe":0,"mret":0,"va":48.749,"lab":30.964,"cap":10.532,"at":0.5793,"er":47.093,"p":{"va":47.68,"lab":32.27,"cap":10.36,"at":0.527,"er":46.8,"emp":2791,"ex":17139,"cr":1.0,"cfos":0.13,"icr":6.5,"pe":0,"mret":0,"nca":65.9}},{"name":"سیم و کابل آرین","hold":1,"prov":"تهران","own":"خصوصی","listed":1,"s":134461,"g":65.5,"emp":2281,"ex":10268,"cr":1.22,"nca":34,"cfos":0.09,"icr":7.8,"pe":7.9,"mret":41,"va":35.266,"lab":26.969,"cap":8.617,"at":1.2463,"er":42.187,"p":{"va":32.43,"lab":25.71,"cap":9.76,"at":1.194,"er":44.05,"emp":2236,"ex":9190,"cr":1.3,"cfos":0.072,"icr":7.3,"pe":7.1,"mret":41.9,"nca":33.8}},{"name":"آلومینای خلیج","hold":0,"prov":"هرمزگان","own":"عمومی غیردولتی","listed":1,"s":120551,"g":68.6,"emp":1019,"ex":56473,"cr":2.05,"nca":57,"cfos":0.33,"icr":61,"pe":4.7,"mret":48,"va":65.345,"lab":12.985,"cap":6.702,"at":0.6056,"er":69.658,"p":{"va":66.11,"lab":14.55,"cap":6.57,"at":0.559,"er":65.56,"emp":1040,"ex":52203,"cr":2.11,"cfos":0.375,"icr":71.6,"pe":4.0,"mret":46.9,"nca":58.0}},{"name":"نورد آلومینیوم پارسه","hold":0,"prov":"فارس","own":"خصوصی","listed":1,"s":104323,"g":39.1,"emp":1844,"ex":32857,"cr":1.12,"nca":47,"cfos":0.12,"icr":5.9,"pe":8.6,"mret":18,"va":43.563,"lab":28.967,"cap":11.49,"at":0.8514,"er":45.13,"p":{"va":40.55,"lab":32.74,"cap":11.11,"at":0.772,"er":46.82,"emp":1867,"ex":23510,"cr":1.06,"cfos":0.1,"icr":6.6,"pe":9.9,"mret":19.4,"nca":48.2}},{"name":"روی‌گداز تفتان","hold":0,"prov":"سیستان و بلوچستان","own":"خصوصی","listed":1,"s":83458,"g":24.6,"emp":1213,"ex":18482,"cr":0.97,"nca":52,"cfos":0.08,"icr":3.4,"pe":9.4,"mret":12,"va":46.675,"lab":33.961,"cap":12.447,"at":0.7285,"er":40.225,"p":{"va":46.15,"lab":36.51,"cap":12.88,"at":0.756,"er":38.3,"emp":1145,"ex":13554,"cr":0.93,"cfos":0.083,"icr":3.3,"pe":8.0,"mret":6.6,"nca":52.3}},{"name":"قوطی‌سازی آریا","hold":0,"prov":"مرکزی","own":"خصوصی","listed":1,"s":74185,"g":49.8,"emp":757,"ex":6161,"cr":1.18,"nca":39,"cfos":0.11,"icr":9.2,"pe":7.2,"mret":26,"va":39.414,"lab":27.968,"cap":7.66,"at":1.1498,"er":49.055,"p":{"va":41.23,"lab":28.29,"cap":7.34,"at":1.157,"er":51.63,"emp":744,"ex":6947,"cr":1.11,"cfos":0.123,"icr":8.1,"pe":6.8,"mret":19.3,"nca":37.6}},{"name":"آلیاژ پیشرو نوین","hold":0,"prov":"یزد","own":"خصوصی","listed":0,"s":69549,"g":20.4,"emp":854,"ex":0,"cr":1.02,"nca":55,"cfos":0.06,"icr":2.6,"pe":0,"mret":0,"va":41.489,"lab":35.959,"cap":13.404,"at":0.8075,"er":44.149,"p":{"va":39.95,"lab":38.72,"cap":13.81,"at":0.847,"er":43.62,"emp":829,"ex":0,"cr":0.95,"cfos":0.058,"icr":2.2,"pe":0,"mret":0,"nca":56.5}}]</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RAW=JSON.parse($('#imi-data').textContent),SAMPLE=JSON.parse($('#co-data').textContent);
+const Q=RAW.Q,S03=RAW.S03,S02=RAW.S02,G33=RAW.G;
+const INF=33.6,FX=450000,TAX=.2,GROUP='فلزات غیرآهنی',FF="w_Epsilon, Tahoma, sans-serif";
+const YR=['۱۳۹۹','۱۴۰۰','۱۴۰۱','۱۴۰۲','۱۴۰۳'],HN=['اول','دوم','سوم','چهارم','پنجم'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ok=v=>v!=null&&isFinite(v);
+const fa=(n,d=0)=>ok(n)?Number(n).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nums=a=>a.filter(ok);
+const med=a=>{a=nums(a).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const mean=a=>{a=nums(a);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const sdev=a=>{a=nums(a);const m=mean(a);return a.length>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)):0};
+const rng=seed=>{let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647};
+const norm=s=>String(s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌\s]+/g,' ').trim().toLowerCase();
+const hamt=v=>fa(v/1e4,1);
+
+const IC={spark:'<path d="M12 4v16M4 12h16"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',zap:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',db:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/><path d="M4.5 11.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6"/>',moon:'<path d="M20.5 14.2A8.5 8.5 0 019.8 3.5 8.5 8.5 0 1020.5 14.2z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',bell:'<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 004 0"/>',swap:'<path d="M16 3l4 4-4 4"/><path d="M20 7H6"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h14"/>',chev:'<path d="M6 9l6 6 6-6"/>',arrow:'<path d="M17 17L7 7"/><path d="M7 16V7h9"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>',coins:'<circle cx="9" cy="9" r="6"/><path d="M15.5 9.6A6 6 0 1114.4 21"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',size:'<path d="M3 21h18"/><rect x="5" y="12" width="3.5" height="9" rx="1"/><rect x="10.25" y="8" width="3.5" height="13" rx="1"/><rect x="15.5" y="3" width="3.5" height="18" rx="1"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',drop:'<path d="M12 3s7 7.5 7 12a7 7 0 01-14 0c0-4.5 7-12 7-12z"/>',scale:'<path d="M12 4v16M6 20h12M5 8h14"/><path d="M5 8l-2.5 6a2.5 2.5 0 005 0L5 8zM19 8l-2.5 6a2.5 2.5 0 005 0L19 8z"/>',candle:'<path d="M7 3v4M7 17v4M17 3v6M17 15v6"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="9" width="4" height="6" rx="1"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',alert:'<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/>'};
+const ico=(n,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+const FAM=[['size','اندازه و رشد شرکت'],['prof','سودآوری و عملکرد'],['prod','بهره‌وری'],['exp','صادرات'],['liq','نقدینگی'],['debt','بدهی'],['mkt','بازار']];
+const FAMN=Object.fromEntries(FAM),FICON={size:'size',prof:'trend',prod:'zap',exp:'globe',liq:'drop',debt:'scale',mkt:'candle'};
+const IND=[
+ {k:'s',n:'فروش',f:'size',u:'میلیارد ریال',d:0,dir:1,def:'مجموع درآمدهای عملیاتی؛ معیار گزینش ۵۰۰ شرکت.'},
+ {k:'g',n:'رشد فروش',f:'size',u:'٪',d:1,dir:1,def:'فروش ۱۴۰۳ نسبت به ۱۴۰۲، منهای یک.'},
+ {k:'spc',n:'فروش سرانه',f:'size',u:'میلیون ریال',d:0,dir:1,def:'فروش به ازای هر نفر کارکنان.'},
+ {k:'vad',n:'ارزش افزوده',f:'size',u:'میلیارد ریال',d:0,dir:1,def:'فروش منهای مواد و خدمات خریداری‌شده.'},
+ {k:'emp',n:'تعداد کارکنان',f:'size',u:'نفر',d:0,dir:1,def:'شمار کارکنان در پایان سال مالی.'},
+ {k:'empg',n:'رشد اشتغال',f:'size',u:'٪',d:1,dir:1,def:'تغییر شمار کارکنان نسبت به سال قبل.'},
+ {k:'assets',n:'دارایی',f:'size',u:'میلیارد ریال',d:0,dir:1,def:'جمع دارایی‌های جاری و غیرجاری.'},
+ {k:'assetg',n:'رشد دارایی',f:'size',u:'٪',d:1,dir:1,def:'تغییر جمع دارایی‌ها نسبت به سال قبل.'},
+ {k:'pbt',n:'سودآوری',f:'prof',u:'میلیارد ریال',d:0,dir:1,def:'سود قبل از کسر مالیات.'},
+ {k:'pg',n:'رشد سود',f:'prof',u:'٪',d:1,dir:1,def:'تغییر سود قبل از مالیات نسبت به سال قبل.'},
+ {k:'ros',n:'بازده فروش',f:'prof',u:'٪',d:1,dir:1,def:'سود قبل از مالیات ÷ فروش.'},
+ {k:'roa',n:'بازده دارایی',f:'prof',u:'٪',d:1,dir:1,def:'سود قبل از مالیات ÷ جمع دارایی‌ها = بازده فروش × گردش دارایی.'},
+ {k:'at',n:'گردش دارایی',f:'prof',u:'مرتبه',d:2,dir:1,def:'فروش ÷ جمع دارایی‌ها.'},
+ {k:'nca',n:'سهم دارایی‌های غیرجاری از کل دارایی‌ها',f:'prof',u:'٪',d:1,dir:0,def:'دارایی‌های غیرجاری ÷ جمع دارایی‌ها.'},
+ {k:'roe',n:'بازده ارزش ویژه',f:'prof',u:'٪',d:1,dir:1,def:'سود قبل از مالیات ÷ حقوق صاحبان سهام = بازده دارایی ÷ نسبت مالکانه.'},
+ {k:'er',n:'نسبت مالکانه',f:'prof',u:'٪',d:1,dir:0,def:'حقوق صاحبان سهام ÷ جمع دارایی‌ها.'},
+ {k:'tp',n:'بهره‌وری کل',f:'prod',u:'',d:2,dir:1,def:'درآمد حاصل از یک واحد هزینه.'},
+ {k:'tfp',n:'بهره‌وری کل عوامل',f:'prod',u:'',d:2,dir:1,def:'ارزش افزوده ÷ (هزینهٔ نیروی انسانی + هزینهٔ سرمایه).'},
+ {k:'lp',n:'بهره‌وری نیروی انسانی',f:'prod',u:'',d:2,dir:1,def:'ارزش افزوده به ازای هر ریال پرداختی به کارکنان.'},
+ {k:'kp',n:'بهره‌وری سرمایه',f:'prod',u:'',d:2,dir:1,def:'ارزش افزوده به ازای هر ریال هزینهٔ سرمایه.'},
+ {k:'ex',n:'صادرات',f:'exp',u:'هزار دلار',d:0,dir:1,def:'ارزش صادرات سال.'},
+ {k:'expc',n:'صادرات سرانه',f:'exp',u:'هزار دلار',d:1,dir:1,def:'صادرات به ازای هر نفر کارکنان.'},
+ {k:'exg',n:'رشد صادرات',f:'exp',u:'٪',d:1,dir:1,def:'تغییر صادرات نسبت به سال قبل.'},
+ {k:'exr',n:'نسبت صادرات به فروش',f:'exp',u:'٪',d:1,dir:1,def:'ارزش ریالی صادرات ÷ فروش.'},
+ {k:'cr',n:'نسبت جاری',f:'liq',u:'',d:2,dir:1,def:'دارایی‌های جاری ÷ بدهی‌های جاری.'},
+ {k:'cfos',n:'نسبت خالص وجوه ناشی از عملیات به فروش',f:'liq',u:'',d:2,dir:1,def:'خالص جریان وجوه نقد ناشی از عملیات ÷ فروش.'},
+ {k:'cfop',n:'نسبت خالص وجوه ناشی از عملیات به سود عملیاتی',f:'liq',u:'',d:2,dir:1,def:'خالص جریان وجوه نقد ناشی از عملیات ÷ سود عملیاتی.'},
+ {k:'dr',n:'نسبت بدهی',f:'debt',u:'',d:2,dir:-1,def:'جمع بدهی‌ها ÷ جمع دارایی‌ها؛ کمتر بهتر.'},
+ {k:'icr',n:'نسبت پوشش هزینهٔ بهره',f:'debt',u:'مرتبه',d:1,dir:1,def:'سود عملیاتی ÷ هزینهٔ مالی.'},
+ {k:'mv',n:'ارزش بازار',f:'mkt',u:'میلیارد ریال',d:0,dir:1,def:'ارزش بازار سهام در پایان سال.'},
+ {k:'mret',n:'بازده بازار حقوق صاحبان سهام',f:'mkt',u:'٪',d:1,dir:1,def:'بازده سهم برای سهامدار در سال.'},
+ {k:'pe',n:'نسبت P/E',f:'mkt',u:'',d:1,dir:0,def:'ارزش بازار ÷ سود خالص.'},
+ {k:'pb',n:'نسبت P/B',f:'mkt',u:'',d:2,dir:0,def:'ارزش بازار ÷ ارزش دفتری حقوق صاحبان سهام.'}];
+const IX=Object.fromEntries(IND.map(I=>[I.k,I]));
+const VNAME={overview:'نمای کلی',scorecard:'کارنامه',profit:'سودآوری',growth:'رشد و بهره‌وری',group:'گروه صنعتی'},VIEWS=Object.keys(VNAME),VICON={overview:'grid',scorecard:'list',profit:'trend',growth:'zap',group:'layers'};
+const FIELDS=['va','lab','cap','at','er','emp','ex','cr','cfos','icr','pe','mret','nca'];
+
+const G33V={};['tp','tfp','lp','kp'].forEach(k=>{G33V[k]=nums(G33.map(g=>g[k])).sort((a,b)=>a-b)});
+const S03s=nums(S03).sort((a,b)=>a-b);
+const dist=(k,h,y)=>{if(G33V[k])return{a:G33V[k],n:100,src:'g33'};const e=Q[k];if(!e)return null;const t=(h!=='all'&&e[h]&&e[h][0])?e[h]:e.all;if(!t||!t[0])return null;return{a:(y===3&&t[1])?t[1]:t[0],n:h!=='all'&&t===e.all?100:t[2]||100,src:'v1'}};
+const cdf=(a,v)=>{const n=a.length;if(!n)return .5;if(v<=a[0])return 0;if(v>=a[n-1])return 1;let i=0;while(i<n-2&&a[i+1]<=v)i++;const d=a[i+1]-a[i];return(i+(d>0?(v-a[i])/d:0))/(n-1)};
+const calc=(r,listed)=>{const s=r.s,vad=s*r.va/100,L=vad*r.lab/100,K=vad*r.cap/100,pbt=vad-L-K,assets=s/r.at,eq=assets*r.er/100,np=pbt*(1-TAX),op=r.icr>1?pbt/(1-1/r.icr):pbt,mv=listed&&r.pe>0&&np>0?r.pe*np:null;
+ return{s,vad,L,K,pbt,assets,eq,ros:pbt/s*100,roa:pbt/assets*100,roe:pbt/eq*100,at:r.at,er:r.er,nca:r.nca,dr:1-r.er/100,tp:pbt<s?s/(s-pbt):null,tfp:L+K>0?vad/(L+K):null,lp:L>0?vad/L:null,kp:K>0?vad/K:null,emp:r.emp,spc:s*1000/r.emp,ex:r.ex,expc:r.ex/r.emp,exr:r.ex*1e3*FX/(s*1e9)*100,cr:r.cr,cfos:r.cfos,cfop:op>0?r.cfos*s/op:null,icr:r.icr,mv,pe:mv?r.pe:null,pb:mv?mv/eq:null,mret:mv?r.mret:null}};
+const build=src=>src.map((c,i)=>{const r=rng(11+i*131),J=(v,a,b)=>v*(a+r()*(b-a)),R=[];
+ R[4]={s:c.s};FIELDS.forEach(f=>{R[4][f]=c[f]});
+ R[3]={s:c.s/(1+c.g/100)};FIELDS.forEach(f=>{R[3][f]=c.p&&ok(c.p[f])?c.p[f]:c[f]});
+ for(let y=2;y>=0;y--){const n=R[y+1];R[y]={s:n.s/J(1,1.24,1.5),va:J(n.va,.94,1.06),lab:J(n.lab,.95,1.1),cap:J(n.cap,.9,1.12),at:J(n.at,.92,1.08),er:J(n.er,.95,1.05),emp:Math.max(1,Math.round(n.emp/J(1,.98,1.07))),ex:Math.round(n.ex/J(1,.85,1.4)),cr:J(n.cr,.9,1.1),cfos:J(n.cfos,.8,1.2),icr:J(n.icr,.75,1.25),pe:J(n.pe,.8,1.25),mret:J(n.mret,.4,1.4),nca:J(n.nca,.96,1.04)}}
+ const s98=R[0].s/J(1,1.3,1.45),M=R.map(x=>calc(x,!!c.listed));
+ M.forEach((m,y)=>{const p=y?M[y-1]:null;m.g=p?(m.s/p.s-1)*100:(m.s/s98-1)*100;m.empg=p?(m.emp/p.emp-1)*100:null;m.assetg=p?(m.assets/p.assets-1)*100:null;m.pg=p&&p.pbt>0?(m.pbt/p.pbt-1)*100:null;m.exg=p&&p.ex>0?(m.ex/p.ex-1)*100:null});
+ const rk=M.map((m,y)=>{const arr=y===4?S03:S02,k=y>=3?1:1.4**(3-y);let n=1;for(const v of arr)if(ok(v)&&v/k>m.s)n++;return n});
+ return{name:c.name,prov:c.prov||'—',own:c.own||'',hold:!!c.hold,listed:!!c.listed,M,rk,i}});
+
+let SRC=SAMPLE.map(o=>JSON.parse(JSON.stringify(o))),CO=build(SRC);
+const st={me:2,peer:1,base:'g',view:'overview',fam:'all',q:'',mode:'cat',psort:'s',cmp:null,sel:'s',gm:'roa',ind:null,seen:false};
+try{const s=JSON.parse(localStorage.getItem('imi-dash3')||'{}');['me','peer','base','mode'].forEach(k=>{if(s[k]!=null)st[k]=s[k]})}catch(e){}
+const fix=()=>{st.me=cl(st.me|0,0,CO.length-1);st.peer=cl(st.peer|0,0,CO.length-1);if(st.peer===st.me)st.peer=st.me?0:1;if(st.base!=='a')st.base='g';if(!IX[st.sel])st.sel='s';if(!['cat','trend','peers','sim'].includes(st.mode))st.mode='cat'};
+const save=()=>{try{localStorage.setItem('imi-dash3',JSON.stringify({me:st.me,peer:st.peer,base:st.base,mode:st.mode}))}catch(e){}};
+
+const val=(ci,k,y=4)=>{const v=CO[ci].M[y][k];return ok(v)?v:null};
+const hund=ci=>cl(Math.ceil(CO[ci].rk[4]/100),1,5);
+const rankH=(ci,k,y=4)=>{const v=val(ci,k,y);if(v==null)return null;const h=hund(ci);
+ if(k==='s'){if(y===4)return{r:CO[ci].rk[4]-(h-1)*100,n:100};let r=1;for(let j=(h-1)*100;j<h*100;j++)if(ok(S02[j])&&S02[j]>v)r++;return{r,n:100}}
+ const D=dist(k,String(h),y);if(!D)return null;const p=cdf(D.a,v);return{r:cl(1+Math.round((IX[k].dir<0?p:1-p)*D.n),1,D.n+1),n:D.n+1}};
+const rankG=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const o=CO.map((c,j)=>val(j,k)).filter(ok),d=IX[k].dir;return{r:1+o.filter(x=>d<0?x<v:x>v).length,n:o.length}};
+const pctA=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const D=k==='s'?{a:S03s}:dist(k,'all',4);if(!D)return null;const p=cdf(D.a,v);return IX[k].dir<0?1-p:p};
+const pctG=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const o=CO.map((c,j)=>j===ci?null:val(j,k)).filter(ok);if(!o.length)return null;const d=IX[k].dir;return(o.filter(x=>d<0?x>v:x<v).length+o.filter(x=>x===v).length/2)/o.length};
+const pct=(ci,k)=>st.base==='g'?pctG(ci,k):pctA(ci,k);
+const baseName=()=>st.base==='g'?'گروه':'۵۰۰ شرکت';
+const fv=(k,v)=>{if(!ok(v))return'—';const I=IX[k];return I.u==='٪'?fa(v,I.d)+'٪':fa(v,I.d)};
+const fu=k=>IX[k].u==='٪'?'':IX[k].u;
+const N=ci=>esc(CO[ci].name);
+const hue=()=>215;
+const avatar=(ci,s=44)=>`<span class="av${ci===st.me?' me':''}" style="--h:${hue(ci)};width:${s}px;height:${s}px">${esc(CO[ci].name.trim().charAt(0))}</span>`;
+const chg=(k,ci)=>{const a=val(ci,k,4),b=val(ci,k,3);if(a==null||b==null)return null;if(IX[k].u==='٪')return{d:a-b,pp:1};if(!b)return null;return{d:(a/b-1)*100,pp:0}};
+const chgCls=(k,c)=>{const dir=IX[k].dir;if(!c||Math.abs(c.d)<.05||!dir)return'';return(dir>0?c.d>0:c.d<0)?'up':'dn'};
+const chgTxt=c=>c?`${c.d>0?'↑':c.d<0?'↓':''} ${fa(Math.abs(c.d),1)}${c.pp?' واحد':'٪'}`:'—';
+const delta=(k,ci=st.me)=>{const c=chg(k,ci);return c?`<span class="${chgCls(k,c)}">${chgTxt(c)}</span><span>از ۱۴۰۲</span>`:'<span>—</span>'};
+const pillChg=(k,ci=st.me)=>{const c=chg(k,ci);return c?`<span class="pill ${chgCls(k,c)}">${chgTxt(c)}</span>`:'<span class="pill">—</span>'};
+const rkDelta=d=>d?`<span class="rd ${d>0?'up':'dn'}">${d>0?'↑':'↓'}${fa(Math.abs(d))}</span>`:'';
+const baseRange=k=>{if(st.base==='g'){const a=CO.map((c,j)=>val(j,k)).filter(ok);return a.length?{lo:Math.min(...a),hi:Math.max(...a),md:med(a)}:null}
+ const D=k==='s'?{a:S03s}:dist(k,'all',4);if(!D)return null;const a=D.a,q=t=>a[Math.round(t*(a.length-1))];return{lo:q(.05),hi:q(.95),md:q(.5)}};
+
+const charts={};let fontsReady=false,replay=true,ver=0,uid=0;
+const roE=new ResizeObserver(es=>es.forEach(e=>{const c=charts[e.target.id];if(c)c.resize();if(e.target._draw)e.target._draw(true)}));
+const ch=id=>{if(!fontsReady)return null;const el=document.getElementById(id);if(!el||!el.offsetWidth)return null;if(!window.echarts){el.classList.remove('load');el.classList.add('fail');el.textContent='نمودار بارگذاری نشد';return null}let c=charts[id];if(!c){el.classList.remove('load');c=charts[id]=echarts.init(el,null,{renderer:'canvas'});roE.observe(el);c.on('click',p=>{if(p.componentType==='series'&&p.name)pickPeer(p.name)})}return c};
+const pal=()=>{const s=getComputedStyle(document.documentElement),o={};['ink','ink2','muted','line','card','soft','soft2','acc','acc2','navy','g1','g2','t1','t2','up','dn','warn'].forEach(k=>{o[k]=s.getPropertyValue('--'+k).trim()});return o};
+const rgba=(hex,a)=>{let h=String(hex).replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+const A=()=>({animationDuration:RM?0:800,animationDurationUpdate:RM?0:650,animationEasing:'cubicOut',animationEasingUpdate:'cubicInOut',textStyle:{fontFamily:FF}});
+const TT=C=>({backgroundColor:'#0f1b33',borderWidth:0,padding:[8,12],textStyle:{color:'#fff',fontFamily:FF,fontSize:13},extraCssText:'direction:rtl;text-align:right;border-radius:12px;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);line-height:1.75',confine:true});
+const AXL=C=>({color:C.muted,fontFamily:FF,fontSize:13});
+const AX=C=>({axisLine:{show:false},axisTick:{show:false},axisLabel:AXL(C),splitLine:{lineStyle:{color:C.line,type:[4,4]}}});
+const grad=(col,a)=>({type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:rgba(col,a)},{offset:1,color:rgba(col,0)}]});
+const RICH=C=>({m:{fontFamily:FF,fontSize:13,fontWeight:700,color:C.acc},p:{fontFamily:FF,fontSize:13,fontWeight:600,color:C.ink}});
+const hl=i=>i===st.me?'me':i===st.peer?'peer':'';
+
+const hbar=(id,rows,o={})=>{const c=ch(id);if(!c)return;const C=pal(),fmt=o.fmt||(v=>fa(v,1));rows=rows.filter(r=>ok(r.v));if(o.sort!==false)rows.sort((a,b)=>b.v-a.v);
+ const col=r=>r.hl==='me'?C.acc:r.hl==='peer'?C.g2:o.negRed&&r.v<0?C.dn:C.g1;
+ c.setOption({...A(),tooltip:{...TT(C),trigger:'item',formatter:p=>`<b>${esc(p.name)}</b><br>${fmt(p.value)}${isRival(p.name)?'<br><span style="opacity:.6">کلیک: انتخاب به‌عنوان رقیب</span>':''}`},
+  grid:{left:58,right:6,top:o.mark!=null?28:6,bottom:4,containLabel:true},
+  xAxis:{type:'value',inverse:true,show:false,min:o.min,max:o.max},
+  yAxis:{type:'category',position:'right',inverse:true,data:rows.map(r=>r.n),axisLine:{show:false},axisTick:{show:false},axisLabel:{...AXL(C),color:C.ink2,margin:12,formatter:(n,i)=>rows[i]&&rows[i].hl==='me'?`{m|${n}}`:rows[i]&&rows[i].hl==='peer'?`{p|${n}}`:n,rich:RICH(C)}},
+  series:[{id:'b',type:'bar',barWidth:o.bw||12,emphasis:{focus:'self'},blur:{itemStyle:{opacity:.3}},data:rows.map(r=>({value:r.v,name:r.n,itemStyle:{color:col(r),borderRadius:r.v>=0?[6,0,0,6]:[0,6,6,0]}})),
+   label:{show:true,position:'left',distance:6,color:C.muted,fontFamily:FF,fontSize:13,formatter:p=>fmt(p.value)},
+   markLine:o.mark!=null?{silent:true,symbol:'none',lineStyle:{color:C.ink2,type:[5,4],width:1.2},label:{formatter:o.markLabel||'',position:'end',color:C.ink2,fontFamily:FF,fontSize:13},data:[{xAxis:o.mark}]}:{data:[]}}]},{replaceMerge:['series']})};
+const lines=(id,ser,o={})=>{const c=ch(id);if(!c)return;const C=pal(),fmt=o.fmt||(v=>fa(v,1));
+ c.setOption({...A(),legend:{show:false},tooltip:{...TT(C),trigger:'axis',axisPointer:{type:'line',lineStyle:{color:C.g2,type:[4,4]}},formatter:ps=>`<b>${ps[0].axisValue}</b>`+ps.map(p=>`<br>${p.marker}${esc(p.seriesName)}: ${ok(p.value)?fmt(p.value):'—'}`).join('')},
+  grid:{left:6,right:14,top:14,bottom:4,containLabel:true},
+  xAxis:{type:'category',data:YR,boundaryGap:false,...AX(C),splitLine:{show:false}},
+  yAxis:{type:'value',scale:true,splitNumber:3,...AX(C),axisLabel:{...AXL(C),formatter:v=>fmt(v)}},
+  series:ser.map((s,i)=>{const col=C[s.col]||s.col,me=s.col==='acc';return{id:'s'+i,name:s.n,type:'line',data:s.v.map(v=>ok(v)?+(+v).toFixed(4):null),smooth:.3,symbol:'circle',symbolSize:7,showSymbol:me,connectNulls:true,z:me?5:3,lineStyle:{width:me?2.6:1.8,color:col,type:s.dash?[5,4]:'solid'},itemStyle:{color:me?C.card:col,borderColor:col,borderWidth:2},areaStyle:s.area?{color:grad(col,.16)}:undefined,emphasis:{focus:'series'}}})},{replaceMerge:['series']})};
+const scatter=(id,pts,o)=>{const c=ch(id);if(!c)return;const C=pal(),S=p=>o.size?o.size(p):12,mk=arr=>arr.map(p=>({name:p.n,value:[p.x,p.y],symbolSize:S(p),...(p.neg?{itemStyle:{color:C.dn}}:{})}));
+ const oth=pts.filter(p=>p.hl!=='me'&&p.hl!=='peer'),pe=pts.filter(p=>p.hl==='peer'),me=pts.filter(p=>p.hl==='me');
+ const lab={show:true,position:'top',distance:7,formatter:'{b}',color:C.ink,fontFamily:FF,fontSize:13,fontWeight:600,textBorderColor:C.card,textBorderWidth:3};
+ const ax=(t,mn,mx,f)=>({type:t,min:mn,max:mx,...AX(C),axisLabel:{...AXL(C),formatter:f}});
+ c.setOption({...A(),tooltip:{...TT(C),trigger:'item',formatter:p=>p.seriesType==='line'?'':o.tip(p.data)+(isRival(p.name)?'<br><span style="opacity:.6">کلیک: انتخاب به‌عنوان رقیب</span>':'')},
+  grid:{left:8,right:o.lines?62:20,top:28,bottom:4,containLabel:true},
+  xAxis:{...ax(o.xlog?'log':'value',o.xmin,o.xmax,o.xfmt),splitLine:{show:false}},yAxis:ax(o.ylog?'log':'value',o.ymin,o.ymax,o.yfmt),
+  series:[...(o.lines||[]).map((l,i)=>({id:'l'+i,type:'line',data:l.data,silent:true,symbol:'none',smooth:true,z:1,lineStyle:{color:C.g1,type:[5,5],width:1.2},endLabel:{show:true,formatter:l.label,color:C.muted,fontFamily:FF,fontSize:13,distance:4}})),
+   {id:'o',type:'scatter',data:mk(oth),itemStyle:{color:C.g1,borderColor:C.card,borderWidth:1.5},emphasis:{focus:'self',scale:1.35,label:{show:true,formatter:'{b}',position:'top',color:C.ink,fontFamily:FF,fontSize:13,fontWeight:600,textBorderColor:C.card,textBorderWidth:3}},blur:{itemStyle:{opacity:.3}},selectedMode:'single',select:{label:{show:true,formatter:'{b}',position:'top',color:C.ink,fontFamily:FF,fontSize:13,fontWeight:600,textBorderColor:C.card,textBorderWidth:3},itemStyle:{borderColor:C.ink,borderWidth:2}},markLine:o.marks?{silent:true,symbol:'none',lineStyle:{color:C.g2,type:[5,4],width:1.2},label:{position:'insideEndTop',color:C.muted,fontFamily:FF,fontSize:13,formatter:p=>p.name},data:o.marks}:{data:[]}},
+   {id:'p',type:'scatter',data:mk(pe),z:4,itemStyle:{color:C.g2,borderColor:C.card,borderWidth:2},label:lab},
+   {id:'m',type:'scatter',data:mk(me),z:5,itemStyle:{color:C.acc,borderColor:C.card,borderWidth:3,shadowBlur:12,shadowColor:rgba(C.acc,.45)},label:{...lab,color:C.acc}}]},{replaceMerge:['series']})};
+
+const smooth=p=>p.map((q,i)=>{if(!i)return`M${q[0].toFixed(1)},${q[1].toFixed(1)}`;const a=p[i-2]||p[i-1],b=p[i-1],d=p[i+1]||q;return`C${(b[0]+(q[0]-a[0])/6).toFixed(1)},${(b[1]+(q[1]-a[1])/6).toFixed(1)} ${(q[0]-(d[0]-b[0])/6).toFixed(1)},${(q[1]-(d[1]-b[1])/6).toFixed(1)} ${q[0].toFixed(1)},${q[1].toFixed(1)}`}).join(' ');
+const miniBars=(W,H,vals,tips,labels,hiIdx)=>{const n=vals.length,lab=labels?24:0,top=6,bh=H-lab-top,mx=Math.max(...nums(vals),0)||1,slot=W/n,bw=Math.max(3,Math.min(30,slot*(n>12?.6:.52))),id='mg'+(++uid);
+ let s=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></linearGradient></defs>`;
+ vals.forEach((v,i)=>{const h=Math.max(4,(ok(v)?Math.max(0,v):0)/mx*bh),x=slot*i+(slot-bw)/2,y=top+bh-h,lit=i===(hiIdx==null?n-1:hiIdx);
+  s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(7,bw/2).toFixed(1)}" ${lit?`fill="url(#${id})"`:'class="p"'} style="--j:${n>12?0:i}" data-tip="${tips[i]}"/>`;
+  if(labels)s+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-5}" text-anchor="middle">${labels[i]}</text>`});
+ return`<svg class="mb" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`};
+const miniLine=(W,H,vals,tips,col)=>{const white=col==='#fff';const v=vals.map(x=>ok(x)?x:null),f=nums(v);if(f.length<2)return'';const mn=Math.min(...f),d=(Math.max(...f)-mn)||1,px=8,py=10;
+ const p=v.map((x,j)=>x==null?null:[px+j/(v.length-1)*(W-2*px),py+(1-(x-mn)/d)*(H-2*py-4)]).filter(Boolean),line=smooth(p),id='ml'+(++uid);col=col||'var(--acc)';
+ return`<svg class="ml" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.22"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs><path class="ar" d="${line} L${p[p.length-1][0].toFixed(1)},${H} L${p[0][0].toFixed(1)},${H}Z" fill="url(#${id})"/><path class="ln" d="${line}" pathLength="1" style="stroke:${col}"/>${p.map((q,j)=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${j===p.length-1?4.5:3.5}" class="${j===p.length-1?'last':''}" style="--j:${j};stroke:${col};fill:${j===p.length-1?col:(white?'transparent':'var(--card)')}" data-tip="${tips[j]||''}"/>`).join('')}</svg>`};
+const mini=(el,key,fn,obs=true)=>{el._draw=noAnim=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;el.innerHTML=fn(W,H);if(noAnim&&el.firstElementChild)el.firstElementChild.classList.add('na')};if(!replay&&el.dataset.key===key)return;el.dataset.key=key;el._draw(false);if(obs&&!el._ro){el._ro=1;roE.observe(el)}};
+
+const setHead=(t,sub)=>{$('#h1').textContent=t;$('#sub').innerHTML=sub};
+const head=()=>{const c=CO[st.me];const a=$('#meAv');a.textContent=c.name.trim().charAt(0);$('#meBtn').dataset.tip=`${c.name}، تغییر شرکت`};
+const moveInd=()=>{const a=$('#nav a.on'),ind=$('#pind');if(!a||!a.offsetWidth)return;ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.offsetLeft}px)`};
+
+const tickSet=(el,k,ci=st.me)=>{const R=baseRange(k),v=val(ci,k),[rg,vl,mdn]=el.children;if(!R||v==null){el.style.opacity=.3;return}el.style.opacity=1;
+ const lo=Math.min(0,R.lo,v),hi=Math.max(R.hi,v)*1.1||1,P=x=>cl((x-lo)/(hi-lo)*100,0,100),dir=IX[k].dir,Q2=x=>dir<0?100-P(x):P(x);
+ rg.style.insetInlineStart=Math.min(Q2(R.lo),Q2(R.hi))+'%';rg.style.width=Math.abs(Q2(R.hi)-Q2(R.lo))+'%';
+ requestAnimationFrame(()=>{vl.style.width=Q2(v)+'%'});mdn.style.insetInlineStart=Q2(R.md)+'%';
+ rg.dataset.tip=st.base==='g'?'دامنهٔ گروه':'صدک ۵ تا ۹۵ از ۵۰۰ شرکت';mdn.dataset.tip=`میانهٔ ${baseName()}: ${fv(k,R.md)}`;vl.dataset.tip=`${CO[ci].name}: ${fv(k,v)}`};
+const kfoot=(k,ci=st.me)=>{const R=baseRange(k),rg=rankG(ci,k);return`<span>میانهٔ ${baseName()} <b>${R?fv(k,R.md):'—'}</b></span><span>رتبه در گروه <b>${rg?fa(rg.r)+' از '+fa(rg.n):'—'}</b></span>`};
+
+const VR={};
+VR.overview=()=>{const ci=st.me,c=CO[ci],M=c.M[4],h=hund(ci),key=ci+'|'+ver;
+ setHead(c.name,esc([`گروه ${GROUP}`,`صد شرکت ${HN[h-1]}`,c.hold?'هولدینگ':'غیرهولدینگ',`کارخانه در ${c.prov}`,c.listed?'بورسی':'غیربورسی'].join('، ')));
+ const ks=$('#k-s');$('.k-v b',ks).textContent=fa(M.s);$('.k-v b',ks).dataset.tip=`≈ ${hamt(M.s)} همت`;$('.k-d',ks).innerHTML=delta('s');
+ mini($('.k-c',ks),key,(W,H)=>miniBars(W,H,c.M.map(m=>m.s),c.M.map((m,j)=>`${YR[j]}: ${fa(m.s)} میلیارد ریال`),YR));
+ const kp=$('#k-p');$('.k-v b',kp).textContent=fa(M.pbt);$('.k-v b',kp).classList.toggle('neg',M.pbt<0);$('.k-v b',kp).dataset.tip=`بازده فروش ${fa(M.ros,1)}٪`;$('.k-d',kp).innerHTML=delta('pbt');
+ mini($('.k-c',kp),key,(W,H)=>miniLine(W,H,c.M.map(m=>m.pbt),c.M.map((m,j)=>`${YR[j]}: ${fa(m.pbt)} میلیارد ریال`),'var(--up)'));
+ const kr=$('#k-r');$('.k-v b',kr).textContent=fv('roe',M.roe);$('.k-d',kr).innerHTML=delta('roe');tickSet($('.tick',kr),'roe');$('.k-f',kr).innerHTML=kfoot('roe');
+ const kk=$('#k-k'),d=c.rk[3]-c.rk[4];$('.k-v b',kk).textContent=fa(c.rk[4]);$('#kHund').textContent=`صد شرکت ${HN[h-1]}`;
+ $('.k-d',kk).innerHTML=d?`<span class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${fa(Math.abs(d))} پله</span><span>از ۱۴۰۲</span>`:'<span>بدون تغییر از ۱۴۰۲</span>';
+ $('#kCap').textContent=`رتبه در صد شرکت ${HN[h-1]}`;
+ const L3=[['vad','ارزش افزوده'],['pbt','سودآوری'],['ex','صادرات']].map(([k,n])=>({k,n,R:rankH(ci,k)})),best=L3.reduce((a,b)=>b.R&&(!a.R||b.R.r<a.R.r)?b:a,L3[0]);
+ $('#kR3').innerHTML=L3.map(x=>`<div class="rkc${x===best?' best':''}" data-tip="${x.n}: رتبه ${x.R?fa(x.R.r)+' از '+fa(x.R.n):'—'}"><span>${x.n}</span><b>${x.R?fa(x.R.r):'—'}</b></div>`).join('');
+ updFilters();md()};
+
+const MODES=[['cat','دسته‌بندی شاخص',7],['trend','نمودار ۵ ساله',0],['peers','هم‌صنعتان برتر',6],['sim','شبیه‌ساز رتبه',0]];
+const MTITLE={cat:'شاخص‌های IMI-100',trend:'روند پنج‌ساله',peers:'هم‌صنعتان برتر',sim:'شبیه‌ساز رتبه'};
+const DSHORT={size:'اندازه و رشد',prof:'سودآوری',prod:'بهره‌وری',exp:'صادرات',liq:'نقدینگی',debt:'بدهی',mkt:'بازار'};
+const LOSSK=new Set(['pbt','pg','ros','roa','roe','g','empg','assetg','exg','mret']);
+const lossCls=(k,v)=>LOSSK.has(k)&&ok(v)&&v<0?' loss':'';
+const pillFor=(I,p)=>!ok(p)?'<span class="mp">بدون داده</span>':I.dir?(p<=.5?'<span class="mp warn">زیر میانه</span>':`<span class="mp">بهتر از ${fa(p*100,0)}٪</span>`):`<span class="mp">بیشتر از ${fa(p*100,0)}٪</span>`;
+const mvHTML=(k,v)=>`<span class="mv${lossCls(k,v)}"><span class="vv">${fv(k,v)}</span>${fu(k)?`<small>${esc(fu(k))}</small>`:''}</span>`;
+const gcCharts=()=>{for(const id in charts){const c=charts[id],d=c.getDom();if(!d||!d.isConnected){if(d)roE.unobserve(d);c.dispose();delete charts[id]}}};
+let mdMode=null;
+const md=()=>{
+ $('#mdSeg').innerHTML=MODES.map(([k,n,b])=>`<button role="tab" data-mode="${k}" aria-selected="${st.mode===k}" aria-pressed="${st.mode===k}">${n}${b?`<em>${fa(b)}</em>`:''}</button>`).join('');
+ const rebuild=mdMode!==st.mode;mdMode=st.mode;$('#mdT').textContent=MTITLE[st.mode];
+ if(st.mode==='peers'){peerSide();h2hCard()}
+ else if(st.mode==='sim'){simSide(rebuild);simCard(rebuild)}
+ else{indSide();if(st.mode==='cat')mdDet();else trendCard(rebuild)}
+ gcCharts()};
+const indSide=()=>{const base=IND.filter(I=>!st.q||norm(I.n).includes(norm(st.q)));
+ $('#mdSub').innerHTML=`<div class="dchips">${[['all','همه',base.length],...FAM.map(([f])=>[f,DSHORT[f],base.filter(I=>I.f===f).length])].map(([f,n,c])=>`<button class="dchip" data-cat="${f}" aria-pressed="${st.fam===f}">${n}<em>${fa(c)}</em></button>`).join('')}</div>`;
+ const list=base.filter(I=>st.fam==='all'||I.f===st.fam).map(I=>({I,v:val(st.me,I.k),p:pct(st.me,I.k)}));
+ if(list.length&&!list.some(x=>x.I.k===st.sel))st.sel=list[0].I.k;
+ const L=$('#mdList');L.className='md-list';L.setAttribute('role','listbox');
+ L.innerHTML=list.length?list.map(({I,v,p})=>`<button class="mrow" role="option" data-k="${I.k}" aria-selected="${st.sel===I.k}"><span class="mi">${ico(FICON[I.f],18)}</span><span class="mt"><b>${I.n}</b><small>${FAMN[I.f]}</small></span>${pillFor(I,p)}${mvHTML(I.k,v)}</button>`).join(''):'<p class="md-empty">شاخصی با این فیلتر نیست</p>'};
+const dlt=(k,c)=>{if(!c)return'';const cls=chgCls(k,c);return cls?`<span class="${cls==='up'?'gup':'gdn'}">${chgTxt(c)}</span>`:chgTxt(c)};
+const mdDet=()=>{const k=st.sel,I=IX[k],box=$('#mdDet');if(!I){box.innerHTML='';return}const ci=st.me,v=val(ci,k),pc=pct(ci,k),rh=rankH(ci,k),rg=rankG(ci,k),pa=pctA(ci,k),R=baseRange(k),pv=val(st.peer,k),c=chg(k,ci),warn=I.dir&&ok(pc)&&pc<=.5,ng=x=>lossCls(k,x)?' class="neg"':'';
+ box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">جزئیات شاخص</span><h3>${I.n}${ok(pc)&&I.dir?`<span class="wp${warn?' warn':''}">${warn?'زیر میانه':'بالای میانه'}</span>`:''}</h3></div>
+  <div class="dcol"><span class="cap">خانواده</span><b>${FAMN[I.f]}</b></div>
+  <div class="dcol"><span class="cap">رقیب</span><span class="who">${avatar(st.peer,34)}<span><b>${N(st.peer)}</b><small>${fv(k,pv)} ${esc(fu(k))}</small></span></span></div></div>
+  <div class="det-cards"><div class="glass"><span class="cap">۱۴۰۳</span><b${ng(v)}>${fv(k,v)}</b><small>${c?dlt(k,c)+' از ۱۴۰۲':esc(fu(k))||'&nbsp;'}</small></div>
+  <div class="glass"><span class="cap">۱۴۰۲</span><b${ng(val(ci,k,3))}>${fv(k,val(ci,k,3))}</b><small>${esc(fu(k))||'&nbsp;'}</small></div>
+  <div class="glass"><span class="cap">میانهٔ ${baseName()}</span><b>${R?fv(k,R.md):'—'}</b><small>${R?fv(k,R.lo)+' تا '+fv(k,R.hi):'&nbsp;'}</small></div>
+  <div class="glass dash"><span class="cap">روند پنج‌ساله</span><div class="dspark"></div></div></div>
+  <div class="det-foot"><div><span class="cap">رتبه در صد شرکت ${HN[hund(ci)-1]}</span><b>${rh?fa(rh.r):'—'} <small>${rh?'از '+fa(rh.n):''}</small></b></div>
+  <div><span class="cap">رتبه در گروه</span><b>${rg?fa(rg.r):'—'} <small>${rg?'از '+fa(rg.n):''}</small></b></div>
+  <div><span class="cap">صدک در ۵۰۰ شرکت</span><b>${ok(pa)?fa(pa*100,0):'—'}</b></div>
+  <div class="det-act"><button class="cbtn" data-tip="${esc(I.def)}" aria-label="تعریف ${I.n}">${ico('info',18)}</button><button class="wbtn" data-ind="${k}">جزئیات</button></div></div></div>`;
+ const sp=$('.dspark',box);mini(sp,'d'+(++uid),(W,H)=>miniLine(W,H,CO[ci].M.map(m=>m[k]),CO[ci].M.map((m,j)=>`${YR[j]}: ${fv(k,m[k])}`),'#fff'),false)};
+const ABSK=new Set(['s','spc','vad','emp','assets','pbt','ex','expc','mv']);
+const trendCard=rebuild=>{const box=$('#mdDet'),k=st.sel,I=IX[k];if(!I)return;
+ if(rebuild||!$('#c-trend',box)){box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">روند پنج‌ساله</span><h3 id="trT"></h3></div><div class="lgw"><span data-tog="c-trend:2" role="button" tabindex="0"><i class="w1"></i><span id="trM"></span></span><span data-tog="c-trend:1" role="button" tabindex="0"><i class="w2"></i><span id="trP"></span></span><span data-tog="c-trend:0" role="button" tabindex="0"><i class="w3"></i>میانهٔ گروه</span></div></div><div class="ec" id="c-trend" style="height:236px"></div><div class="det-cards three" id="trS"></div></div>`;gcCharts()}
+ const ci=st.me,pp=IX[k].u==='٪',dir=IX[k].dir;$('#trT').textContent=I.n;$('#trM').textContent=CO[ci].name;$('#trP').textContent=CO[st.peer].name;
+ const ser=CO[ci].M.map(m=>m[k]),pser=CO[st.peer].M.map(m=>m[k]),mser=YR.map((_,y)=>med(CO.map(c=>c.M[y][k]))),f=x=>ok(x)?+(+x).toFixed(4):null;
+ const c=ch('c-trend');if(c){const W='rgba(255,255,255,.72)';c.setOption({...A(),legend:{show:false},tooltip:{...TT(),trigger:'axis',axisPointer:{type:'line',lineStyle:{color:'rgba(255,255,255,.5)',type:[4,4]}},formatter:ps=>`<b>${ps[0].axisValue}</b>`+ps.map(p=>`<br>${p.marker}${esc(p.seriesName)}: ${ok(p.value)?fv(k,p.value):'—'}`).join('')},
+  grid:{left:6,right:16,top:16,bottom:4,containLabel:true},
+  xAxis:{type:'category',data:YR,boundaryGap:false,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:W,fontFamily:FF,fontSize:13},splitLine:{show:false}},
+  yAxis:{type:'value',scale:true,splitNumber:3,axisLine:{show:false},axisTick:{show:false},axisLabel:{color:W,fontFamily:FF,fontSize:13,formatter:v=>fv(k,v)},splitLine:{lineStyle:{color:'rgba(255,255,255,.14)',type:[4,4]}}},
+  series:[{id:'md',name:'میانهٔ گروه',type:'line',data:mser.map(f),smooth:.3,symbol:'none',lineStyle:{color:'rgba(255,255,255,.6)',width:1.6,type:[5,4]}},
+   {id:'pe',name:CO[st.peer].name,type:'line',data:pser.map(f),smooth:.3,symbol:'circle',symbolSize:6,showSymbol:false,lineStyle:{color:'#a9c6ff',width:2},itemStyle:{color:'#a9c6ff'}},
+   {id:'me',name:CO[ci].name,type:'line',data:ser.map(f),smooth:.3,symbol:'circle',symbolSize:8,z:5,lineStyle:{color:'#fff',width:3},itemStyle:{color:pal().acc,borderColor:'#fff',borderWidth:2},areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:'rgba(255,255,255,.26)'},{offset:1,color:'rgba(255,255,255,0)'}]}}}]},{replaceMerge:['series']})}
+ const first=ser[0],last=ser[4];let s1;
+ if(ABSK.has(k)&&ok(first)&&first>0&&ok(last)&&last>0){const cg=(Math.pow(last/first,1/4)-1)*100;s1=['رشد مرکب سالانه',`<span class="${cg<0?'gdn':''}">${fa(cg,1)}٪</span>`,'۱۳۹۹ تا ۱۴۰۳']}
+ else{const d=ok(first)&&ok(last)?last-first:null,good=d==null||!dir?null:(dir>0?d>0:d<0);s1=['تغییر پنج‌ساله',d==null?'—':`<span class="${good===true?'gup':good===false?'gdn':''}">${d>0?'↑ ':d<0?'↓ ':''}${fa(Math.abs(d),pp?1:IX[k].d)}${pp?' واحد':''}</span>`,'۱۳۹۹ تا ۱۴۰۳']}
+ const pts=ser.map((v,j)=>({v,j})).filter(x=>ok(x.v)),best=pts.length?pts.reduce((a,b)=>(dir<0?b.v<a.v:b.v>a.v)?b:a):null;
+ let gap=ok(last)&&ok(mser[4])?last-mser[4]:null;if(gap!=null&&Math.abs(gap)<1e-9)gap=0;const good=gap==null||!dir||gap===0?null:(dir>0?gap>0:gap<0);
+ $('#trS').innerHTML=[s1,[dir?'بهترین سال':'بیشترین مقدار',best?YR[best.j]:'—',best?fv(k,best.v):''],['فاصله با میانهٔ گروه',gap==null?'—':gap===0?'هم‌تراز میانه':`<span class="${good===true?'gup':good===false?'gdn':''}">${gap>0?'↑ ':gap<0?'↓ ':''}${fa(Math.abs(gap),pp?1:IX[k].d)}${pp?' واحد':''}</span>`,'۱۴۰۳']].map(([a,b,c2])=>`<div class="glass"><span class="cap">${a}</span><b>${b}</b><small>${c2}</small></div>`).join('')};
+const PSORT=[['s','فروش'],['roe','بازده ارزش ویژه'],['g','رشد فروش'],['ex','صادرات']];
+const peerSide=()=>{const k=st.psort,dir=IX[k].dir;
+ $('#mdSub').innerHTML=`<div class="dchips">${PSORT.map(([p,n])=>`<button class="dchip" data-psort="${p}" aria-pressed="${st.psort===p}">${n}</button>`).join('')}</div>`;
+ const all=CO.map((c,i)=>({i,v:val(i,k)})).filter(x=>ok(x.v)).sort((a,b)=>dir<0?a.v-b.v:b.v-a.v);all.forEach((x,j)=>{x.r=j+1});
+ const top=all.filter(x=>x.i!==st.me).slice(0,6),mine=all.find(x=>x.i===st.me);
+ if(!top.some(x=>x.i===st.cmp))st.cmp=top.some(x=>x.i===st.peer)?st.peer:(top[0]?top[0].i:st.peer);
+ const row=(x,me)=>`<button class="mrow prow${me?' mine':''}" ${me?'disabled':`data-cmp="${x.i}" role="option" aria-selected="${st.cmp===x.i}"`}><span class="rkb">${fa(x.r)}</span>${avatar(x.i,40)}<span class="mt"><b>${N(x.i)}</b><small>رتبهٔ ${fa(CO[x.i].rk[4])} در ۵۰۰، ${esc(CO[x.i].prov)}</small></span>${me?'<span class="mp">شما</span>':x.i===st.peer?'<span class="mp">رقیب</span>':''}${mvHTML(k,x.v)}</button>`;
+ const L=$('#mdList');L.className='md-list nolim';L.setAttribute('role','listbox');
+ L.innerHTML=top.map(x=>row(x,false)).join('')+(mine?`<div class="msep">جایگاه شما</div>${row(mine,true)}`:'')};
+const H2H=['s','g','ros','roa','roe','tfp','exr','dr'];
+const h2hCard=()=>{const ci=st.me,pj=st.cmp,box=$('#mdDet');if(pj==null||!CO[pj]||pj===ci){box.innerHTML='';return}
+ const rows=H2H.map(k=>{const a=val(ci,k),b=val(pj,k),dir=IX[k].dir,better=ok(a)&&ok(b)&&a!==b?(dir<0?a<b:a>b):null,mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1;return{k,a,b,better,wa:Math.abs(a||0)/mx*100,wb:Math.abs(b||0)/mx*100}});
+ const wins=rows.filter(r=>r.better===true).length,tot=rows.filter(r=>r.better!=null).length,isPeer=pj===st.peer,ng=(k,x)=>lossCls(k,x)?' class="neg"':'';
+ box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">مقایسهٔ رودررو</span><h3>${N(pj)}</h3></div><div class="dcol"><span class="cap">برتری شما</span><b>${fa(wins)} از ${fa(tot)} شاخص</b></div><div class="dcol"><span class="cap">رتبه در ۵۰۰ شرکت</span><b>${fa(CO[ci].rk[4])} و ${fa(CO[pj].rk[4])}</b></div></div>
+  <div class="h2h"><div class="h2r h2hh"><span></span><span>${avatar(ci,24)}شما</span><span>${avatar(pj,24)}${N(pj)}</span></div>${rows.map(r=>`<div class="h2r"><span class="hn">${IX[r.k].n}</span><span class="hv${r.better===true?' win':''}"><b${ng(r.k,r.a)}>${fv(r.k,r.a)}</b><i style="width:${r.wa.toFixed(1)}%"></i></span><span class="hv p${r.better===false?' win':''}"><b${ng(r.k,r.b)}>${fv(r.k,r.b)}</b><i style="width:${r.wb.toFixed(1)}%"></i></span></div>`).join('')}</div>
+  <div class="det-foot"><div class="det-act" style="grid-column:1/-1;justify-content:flex-end"><button class="cbtn" data-tip="هشت شاخص کلیدی از خانواده‌های IMI-100؛ در نسبت بدهی کمتر بهتر است" aria-label="راهنما">${ico('info',18)}</button><button class="wbtn" data-setpeer="${pj}"${isPeer?' disabled':''}>${isPeer?'رقیب فعلی':'انتخاب به‌عنوان رقیب'}</button></div></div></div>`};
+const SIM=[{k:'ds',n:'فروش',min:-30,max:100,step:1},{k:'dm',n:'حاشیهٔ سود',min:-15,max:15,step:.5,pp:1},{k:'da',n:'گردش دارایی',min:-30,max:50,step:1},{k:'dx',n:'صادرات',min:-50,max:200,step:5}];
+const sim={ds:0,dm:0,da:0,dx:0},Z0={ds:0,dm:0,da:0,dx:0},SORTED=nums(S03).sort((a,b)=>b-a);
+const sgn=(v,pp,d)=>v===0?'بدون تغییر':`${v>0?'↑':'↓'} ${fa(Math.abs(v),d)}${pp?' واحد':'٪'}`;
+const simCalc=(z=sim)=>{const ci=st.me,M=CO[ci].M[4],s=M.s*(1+z.ds/100),ros=M.ros+z.dm,at=Math.max(.01,M.at*(1+z.da/100)),pbt=s*ros/100,assets=s/at,eq=assets*M.er/100,roe=eq>0?pbt/eq*100:null,ex=M.ex*(1+z.dx/100);
+ const r500=1+SORTED.filter(v=>v>s).length,h=cl(Math.ceil(r500/100),1,5),rkH=(k,v)=>{if(!ok(v))return null;const D=dist(k,String(h),4);if(!D)return null;const p=cdf(D.a,v);return cl(1+Math.round((1-p)*D.n),1,D.n+1)},above=SORTED.filter(v=>v>s);
+ return{s,ros,at,pbt,roe,ex,r500,h,rS:r500-(h-1)*100,rP:rkH('pbt',pbt),rE:rkH('roe',roe),rG:1+CO.filter((c,j)=>j!==ci&&c.M[4].s>s).length,next:above.length?above[above.length-1]:null}};
+const simTarget=()=>{const B=simCalc(Z0);return B.h>1?{n:`ورود به صد شرکت ${HN[B.h-2]}`,t:SORTED[(B.h-1)*100-1]}:B.r500>50?{n:'ورود به ۵۰ شرکت اول',t:SORTED[49]}:B.r500>10?{n:'ورود به ۱۰ شرکت اول',t:SORTED[9]}:null};
+const simPreset=p=>{const M=CO[st.me].M[4];if(p==='reset'){Object.assign(sim,Z0);return}const B=simCalc(Z0),T=simTarget(),t=p==='next'?B.next:T&&T.t;if(!ok(t))return;sim.ds=cl(Math.floor((t/M.s-1)*100)+1,-30,100)};
+const simSide=rebuild=>{const M=CO[st.me].M[4],L=$('#mdList'),T=simTarget();
+ $('#mdSub').innerHTML=`<div class="dchips"><button class="dchip" data-preset="next">پلهٔ بعدی</button>${T?`<button class="dchip" data-preset="up">${T.n}</button>`:''}<button class="dchip" data-preset="reset">بازنشانی</button></div>`;
+ if(rebuild||!$('#sl-ds')){L.className='md-list sim nolim';L.removeAttribute('role');L.innerHTML=SIM.map(o=>`<div class="srow"><div class="sr-h"><label for="sl-${o.k}">${o.n}</label><b id="sv-${o.k}"></b></div><input class="rng" type="range" id="sl-${o.k}" data-sim="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${sim[o.k]}"><div class="sr-f" id="sf-${o.k}"></div></div>`).join('')}
+ const R=simCalc();SIM.forEach(o=>{const el=$('#sl-'+o.k);if(+el.value!==sim[o.k])el.value=sim[o.k];$('#sv-'+o.k).textContent=sgn(sim[o.k],o.pp,o.step<1?1:0)});
+ $('#sf-ds').textContent=`${fa(M.s)} ← ${fa(R.s)} میلیارد ریال`;$('#sf-dm').textContent=`بازده فروش ${fa(M.ros,1)}٪ ← ${fa(R.ros,1)}٪`;$('#sf-da').textContent=`${fa(M.at,2)} ← ${fa(R.at,2)} مرتبه`;$('#sf-dx').textContent=`${fa(M.ex)} ← ${fa(R.ex)} هزار دلار`};
+const simCard=rebuild=>{const box=$('#mdDet');
+ if(rebuild||!$('#smBig',box))box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">نتیجهٔ شبیه‌سازی</span><h3>رتبهٔ فروش در ۵۰۰ شرکت</h3></div><div class="dcol sm-big" id="smBig"></div></div><div class="det-cards" id="smC"></div><div class="det-foot" id="smF"></div></div>`;
+ const B=simCalc(Z0),R=simCalc(),mv=(a,b)=>{if(!ok(a)||!ok(b))return'<b>—</b><small>&nbsp;</small>';const d=a-b;return`<b>${fa(a)}<span class="arw">←</span>${fa(b)}</b><small>${d?`<span class="${d>0?'gup':'gdn'}">${d>0?'↑':'↓'} ${fa(Math.abs(d))} پله</span>`:'بدون تغییر'}</small>`};
+ $('#smBig').innerHTML=mv(B.r500,R.r500);
+ $('#smC').innerHTML=[['رتبه در صد شرکت',B.h===R.h?mv(B.rS,R.rS):`<b>${HN[B.h-1]}<span class="arw">←</span>${HN[R.h-1]}</b><small><span class="${R.h<B.h?'gup':'gdn'}">صد شرکت ${HN[R.h-1]}</span></small>`],['رتبهٔ سودآوری',mv(B.rP,R.rP)],['رتبهٔ بازده ارزش ویژه',mv(B.rE,R.rE)],['رتبه در گروه',mv(B.rG,R.rG)]].map(([a,b])=>`<div class="glass"><span class="cap">${a}</span>${b}</div>`).join('');
+ const gap=ok(R.next)?Math.ceil(R.next-R.s+1):null;
+ $('#smF').innerHTML=`<div><span class="cap">تا پلهٔ بعد</span><b>${gap!=null?fa(gap)+' <small>میلیارد ریال</small>':'—'}</b></div><div><span class="cap">سود قبل از مالیات</span><b${R.pbt<0?' class="neg"':''}>${fa(R.pbt)} <small>میلیارد ریال</small></b></div><div><span class="cap">بازده ارزش ویژه</span><b${ok(R.roe)&&R.roe<0?' class="neg"':''}>${fv('roe',R.roe)}</b></div><div class="det-act"><button class="cbtn" data-tip="فروش، حاشیهٔ سود، گردش دارایی و صادرات را تغییر دهید؛ رتبه‌ها با توزیع واقعی جلد اول دوباره سنجیده می‌شوند و دیگر شرکت‌ها ثابت فرض شده‌اند." aria-label="راهنمای شبیه‌ساز">${ico('info',18)}</button><button class="wbtn" data-preset="reset">بازنشانی</button></div>`};
+const isRival=n=>{const i=CO.findIndex(c=>c.name===n);return i>=0&&i!==st.me&&i!==st.peer};
+let toastT=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
+const pickPeer=n=>{const i=CO.findIndex(c=>c.name===n);if(i<0||i===st.me||i===st.peer)return;st.peer=i;render();toast(`رقیب: ${n}`)};
+const togSeries=el=>{const[id,ix]=el.dataset.tog.split(':'),c=charts[id];if(!c)return;const sr=c.getOption().series[+ix];if(!sr)return;c.dispatchAction({type:'legendToggleSelect',name:sr.name});el.classList.toggle('off')};
+const selRow=k=>{st.sel=k;$$('#mdList .mrow[data-k]').forEach(r=>r.setAttribute('aria-selected',r.dataset.k===k));if(st.mode==='trend')trendCard(false);else mdDet()};
+
+let fltBuilt=false;
+const fltHTML=()=>`<div class="fl-lead">فیلترهای فعال<b class="fc"></b></div><button class="dd" data-dd="base" aria-haspopup="listbox" aria-expanded="false"><span class="dd-l">مبنا</span><span class="dd-v" data-v="base"></span>${ico('chev',14)}</button><button class="dd" data-dd="peer" aria-haspopup="listbox" aria-expanded="false"><span class="dd-l">رقیب</span><span class="dd-v" data-v="peer"></span>${ico('chev',14)}</button><button class="dd" data-dd="fam" aria-haspopup="listbox" aria-expanded="false"><span class="dd-l">خانواده</span><span class="dd-v" data-v="fam"></span>${ico('chev',14)}</button><label class="dd find"><input type="search" data-q placeholder="جست‌وجوی شاخص" aria-label="جست‌وجوی شاخص" autocomplete="off">${ico('search',16)}</label>`;
+const updFilters=()=>{if(!fltBuilt){$('#fltO').innerHTML=fltHTML();$('#fltS').innerHTML=fltHTML();fltBuilt=true}
+ const n=1+(st.base!=='g')+(st.fam!=='all')+(st.q?1:0);$$('.fc').forEach(e=>{e.textContent=fa(n)});
+ $$('[data-v="base"]').forEach(e=>{e.textContent=st.base==='g'?'گروه صنعتی':'۵۰۰ شرکت'});$$('[data-v="peer"]').forEach(e=>{e.textContent=CO[st.peer].name});$$('[data-v="fam"]').forEach(e=>{e.textContent=st.fam==='all'?'همه':FAMN[st.fam]});
+ $$('[data-q]').forEach(e=>{if(e!==document.activeElement)e.value=st.q})};
+
+let scBuilt=false;
+const bulHTML='<div class="bul"><span class="tr"></span><span class="rg"></span><span class="md"></span><span class="dt p"></span><span class="dt"></span></div>';
+const setBul=(el,k)=>{const R=baseRange(k),v=val(st.me,k),pv=val(st.peer,k);if(!R||v==null){el.classList.add('na');return}el.classList.remove('na');
+ let lo=Math.min(R.lo,v,pv??v),hi=Math.max(R.hi,v,pv??v);const pad=(hi-lo)*.06||Math.abs(hi)*.1||1;lo-=pad;hi+=pad;
+ const dir=IX[k].dir,P=x=>{const t=(x-lo)/(hi-lo)*100;return dir<0?100-t:t},[,rg,mdn,dp,dm]=el.children,a=P(R.lo),b=P(R.hi);
+ rg.style.insetInlineStart=Math.min(a,b)+'%';rg.style.width=Math.abs(b-a)+'%';mdn.style.insetInlineStart=P(R.md)+'%';
+ dp.style.opacity=pv==null?0:1;if(pv!=null)dp.style.insetInlineStart=P(pv)+'%';dm.style.insetInlineStart=P(v)+'%';
+ dm.dataset.tip=`${CO[st.me].name}: ${fv(k,v)} ${fu(k)}`;dp.dataset.tip=pv==null?'':`${CO[st.peer].name}: ${fv(k,pv)} ${fu(k)}`;mdn.dataset.tip=`میانهٔ ${baseName()}: ${fv(k,R.md)}`};
+VR.scorecard=()=>{const ci=st.me;
+ if(!scBuilt){let h='<thead><tr><th>شاخص</th><th>۱۴۰۳</th><th>۱۴۰۲</th><th>تغییر</th><th>رتبه در صد شرکت</th><th>رتبه در گروه</th><th>جایگاه</th></tr></thead><tbody>';
+  FAM.forEach(([f,fn])=>{h+=`<tr class="fam" data-f="${f}"><td colspan="7">${fn}</td></tr>`;IND.filter(I=>I.f===f).forEach(I=>{h+=`<tr class="row" data-k="${I.k}" data-f="${f}" tabindex="0"><td class="nm">${I.n}<small>${I.u==='٪'?'درصد':I.u||'نسبت'}</small></td><td class="num v3"></td><td class="v2"></td><td class="cg"></td><td class="rh"></td><td class="rgp"></td><td>${bulHTML}</td></tr>`})});
+  $('#scT').innerHTML=h+'</tbody>';scBuilt=true}
+ let above=0,tot=0;
+ $$('#scT tr.row').forEach(tr=>{const k=tr.dataset.k,I=IX[k],rh=rankH(ci,k),rh0=rankH(ci,k,3),rg=rankG(ci,k),p=pct(ci,k);
+  $('.v3',tr).textContent=fv(k,val(ci,k));$('.v2',tr).textContent=fv(k,val(ci,k,3));$('.v3',tr).classList.toggle('neg',!!lossCls(k,val(ci,k)));$('.v2',tr).classList.toggle('neg',!!lossCls(k,val(ci,k,3)));$('.cg',tr).innerHTML=pillChg(k,ci);
+  $('.rh',tr).innerHTML=rh?`<span class="rk"><b>${fa(rh.r)}</b>${rh0?rkDelta(rh0.r-rh.r):''}</span>`:'—';
+  $('.rgp',tr).textContent=rg?`${fa(rg.r)} از ${fa(rg.n)}`:'—';setBul($('.bul',tr),k);if(I.dir&&ok(p)){tot++;if(p>.5)above++}
+  tr.hidden=!((st.fam==='all'||I.f===st.fam)&&(!st.q||norm(I.n).includes(norm(st.q))))});
+ $$('#scT tr.fam').forEach(tr=>{tr.hidden=!$$(`#scT tr.row[data-f="${tr.dataset.f}"]`).some(r=>!r.hidden)});
+ setHead('کارنامهٔ ۳۳ شاخص',`${N(ci)}، ${fa(above)} از ${fa(tot)} شاخص بالای میانهٔ ${baseName()}`);updFilters()};
+
+const groupAgg=()=>{const s=x=>CO.reduce((a,c)=>a+c.M[4][x],0),S=s('s'),P=s('pbt'),As=s('assets'),E=s('eq');return{ros:P/S*100,at:S/As,roa:P/As*100,er:E/As*100,roe:P/E*100}};
+const DPK=[['ros','بازده فروش','٪',1],['at','گردش دارایی','',2],['roa','بازده دارایی','٪',1],['er','نسبت مالکانه','٪',1],['roe','بازده ارزش ویژه','٪',1]],DPO=['×','=','÷','='];
+VR.profit=()=>{const ci=st.me,M=CO[ci].M[4],G=groupAgg(),P=CO[st.peer].M[4];
+ setHead('سودآوری و عملکرد',`${N(ci)}، تجزیهٔ دوپونت`);
+ const f=(x,u,d)=>fa(x,d)+u;
+ $('#dps').innerHTML=DPK.map(([k,n,u,d],i)=>`${i?`<span class="dpo" aria-hidden="true">${DPO[i-1]}</span>`:''}<div class="dpc${k==='roe'?' res':''}"><span class="l">${n}</span><b>${f(M[k],u,d)}</b><small>کل گروه ${f(G[k],u,d)}</small><small>رقیب ${f(P[k],u,d)}</small></div>`).join('');
+ const maxS=Math.max(...CO.map(c=>c.M[4].s)),pts=CO.map((c,i)=>({n:c.name,x:c.M[4].at,y:c.M[4].ros,hl:hl(i),s:c.M[4].s})),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ const x0=Math.max(0,Math.floor((Math.min(...xs)-.1)*10)/10),x1=Math.ceil((Math.max(...xs)+.12)*10)/10,y0=Math.max(0,Math.floor((Math.min(...ys)-5)/5)*5),y1=Math.ceil((Math.max(...ys)+6)/5)*5;
+ const iso=[15,20,25,30,40].map(R=>({label:fa(R)+'٪',data:Array.from({length:61},(_,j)=>{const x=x0+(x1-x0)*j/60;return[+x.toFixed(4),+(R/x).toFixed(3)]}).filter(p=>p[1]>=y0&&p[1]<=y1)})).filter(l=>l.data.length>1);
+ scatter('c-dupont',pts,{xmin:x0,xmax:x1,ymin:y0,ymax:y1,size:p=>12+18*Math.sqrt(p.s/maxS),xfmt:v=>fa(v,1),yfmt:v=>fa(v)+'٪',lines:iso,tip:d=>`<b>${esc(d.name)}</b><br>بازده فروش ${fa(d.value[1],1)}٪<br>گردش دارایی ${fa(d.value[0],2)}<br>بازده دارایی ${fa(d.value[0]*d.value[1],1)}٪`});
+ hbar('c-roe',CO.map((c,i)=>({n:c.name,v:c.M[4].roe,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:G.roe,markLabel:`کل گروه ${fa(G.roe,1)}٪`});
+ sankey(CO[ci])};
+
+const SK={prev:null,tok:0};
+const tween=(D,f)=>{const t0=performance.now(),s=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;f(e);if(k<1)requestAnimationFrame(s)};requestAnimationFrame(s)};
+const drawSk=v=>{const box=$('#sk'),svg=$('svg',box),W=box.clientWidth,H=box.clientHeight;if(!W||!v)return;
+ const nar=W<640,nw=12,cw=nar?120:164,top=28,Hc=H-top-4,gap=14,mat=v.s-v.vad,k=(Hc-gap)/v.s,x0=W-nw,x1=Math.round(W*(nar?.56:.52)),x2=cw+14,y0=top+gap/2,vh=v.vad*k,mh=Math.max(0,mat*k),vy=top,my=top+vh+gap;
+ const parts=[['P','سود قبل از مالیات','--up'],['L','نیروی انسانی','--t1'],['K','هزینهٔ سرمایه','--t2']].map(([key,n,col])=>({key,n,col,v:Math.max(0,v[key])}));
+ const tot=parts.reduce((a,p)=>a+Math.max(4,p.v*k),0),g2=Math.max(10,(Hc-tot)/2);let yy=top;parts.forEach(p=>{p.h=Math.max(4,p.v*k);p.y=yy;yy+=p.h+g2});
+ let defs='',o='',gi=0;
+ const rib=(xa,a1,a2,xb,b1,b2,c1,c2,tip,ind)=>{const id='skg'+(gi++),mx=(xa+xb)/2;defs+=`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xa}" y1="0" x2="${xb}" y2="0"><stop offset="0" style="stop-color:var(${c1})"/><stop offset="1" style="stop-color:var(${c2})"/></linearGradient>`;return`<path class="rib" d="M${xa},${a1}C${mx},${a1} ${mx},${b1} ${xb},${b1}L${xb},${b2}C${mx},${b2} ${mx},${a2} ${xa},${a2}Z" fill="url(#${id})" fill-opacity=".36" data-tip="${tip}"${ind?` data-ind="${ind}"`:''}/>`};
+ o+=rib(x0,y0,y0+vh,x1+nw,vy,vy+vh,'--acc','--acc',`فروش ← ارزش افزوده: ${fa(v.vad/v.s*100,1)}٪ از فروش`,'vad');
+ o+=rib(x0,y0+vh,y0+vh+mh,x1+nw,my,my+mh,'--acc','--g1',`فروش ← مواد و خدمات خریداری‌شده: ${fa(mat/v.s*100,1)}٪ از فروش`);
+ let a=vy;parts.forEach(p=>{const hh=p.v*k;o+=rib(x1,a,a+hh,x2+nw,p.y,p.y+p.h,'--acc',p.col,`ارزش افزوده ← ${p.n}: ${fa(p.v/v.vad*100,1)}٪ از ارزش افزوده`,{P:'pbt',L:'lp',K:'kp'}[p.key]);a+=hh});
+ const node=(x,y,h,col)=>`<rect x="${x}" y="${y}" width="${nw}" height="${Math.max(4,h)}" rx="${nw/2}" style="fill:var(${col})"/>`;
+ o+=node(x0,y0,v.s*k,'--navy')+node(x1,vy,vh,'--acc')+node(x1,my,mh,'--g2')+parts.map(p=>node(x2,p.y,p.h,p.col)).join('');
+ svg.innerHTML=`<defs>${defs}</defs>${o}`;
+ const L=[],card=(x,y,pc,n,val)=>L.push(`<div class="nl" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${cw}px">${n}<b>${fa(val)}<i>${fa(pc,0)}٪</i></b></div>`);
+ card(x1+nw+10,vy+vh/2,v.vad/v.s*100,'ارزش افزوده',v.vad);card(x1+nw+10,my+mh/2,mat/v.s*100,'مواد و خدمات',mat);
+ parts.forEach(p=>card(x2-10-cw,p.y+p.h/2,p.v/v.s*100,nar&&p.key==='P'?'سود':p.n,p.v));if(W>=860)card(x0-10-cw,y0+v.s*k/2,100,'فروش',v.s);
+ $('.nls',box).innerHTML=[[W,'فروش'],[x1+nw,'ارزش افزوده و مواد'],[x2+nw,'توزیع ارزش افزوده']].map(([x,t])=>`<span class="colh" style="right:${(W-x).toFixed(1)}px">${t}</span>`).join('')+L.join('')};
+const sankey=c=>{const M=c.M[4],t={s:M.s,vad:M.vad,L:M.L,K:M.K,P:Math.max(0,M.pbt)},from=SK.prev;SK.prev=t;const box=$('#sk');
+ if(replay){box.classList.remove('in');void box.offsetWidth;box.classList.add('in')}
+ if(!from||RM||replay){drawSk(t);return}const tok=++SK.tok;tween(700,e=>{if(tok!==SK.tok)return;const v={};for(const x in t)v[x]=from[x]+(t[x]-from[x])*e;drawSk(v)})};
+new ResizeObserver(()=>drawSk(SK.prev)).observe($('#sk'));
+
+const tileHTML=(id,label,icon)=>`<article class="card kpi" id="${id}"><div class="k-h"><span class="k-l">${label}</span><span class="k-ic">${ico(icon,18)}</span></div><div class="k-v"><b></b><span class="u"></span></div><div class="k-d"></div><div class="tick"><span class="rg"></span><span class="vl"></span><span class="md"></span></div><div class="k-f"></div></article>`;
+const GK=[['g','رشد فروش','trend'],['empg','رشد اشتغال','users'],['tfp','بهره‌وری کل عوامل','zap'],['lp','بهره‌وری نیروی انسانی','award']];
+VR.growth=()=>{const ci=st.me,c=CO[ci],M=c.M[4],h=hund(ci);
+ setHead('رشد و بهره‌وری',`${N(ci)}، تورم ۱۴۰۳ ${fa(INF,1)}٪`);
+ const box=$('#gK');if(!box.children.length)box.innerHTML=GK.map(([k,n,i])=>tileHTML('gk-'+k,n,i)).join('');
+ GK.forEach(([k])=>{const el=$('#gk-'+k);$('.k-v b',el).textContent=fv(k,val(ci,k));$('.k-v .u',el).textContent=fu(k);$('.k-d',el).innerHTML=delta(k);tickSet($('.tick',el),k);$('.k-f',el).innerHTML=kfoot(k)});
+ const gt=$('#gk-g .tick');let mk=$('.mk',gt);if(!mk){mk=document.createElement('span');mk.className='mk';gt.appendChild(mk)}const Rg=baseRange('g'),glo=Math.min(0,Rg.lo,M.g),ghi=Math.max(Rg.hi,M.g)*1.1;mk.style.insetInlineStart=cl((INF-glo)/(ghi-glo)*100,0,100)+'%';mk.dataset.tip=`تورم ۱۴۰۳: ${fa(INF,1)}٪`;
+ const t=ch('c-szt');if(t){const C=pal();t.setOption({...A(),tooltip:{...TT(C),trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:rgba(C.acc,.06)}},formatter:ps=>`<b>${ps[0].axisValue}</b>`+ps.map(p=>`<br>${p.marker}${p.seriesName}: ${fa(p.value,1)} همت`).join('')},
+  grid:{left:6,right:8,top:20,bottom:4,containLabel:true},xAxis:{type:'category',data:YR,...AX(C)},yAxis:{type:'value',...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)}},
+  series:[{id:'s',name:'فروش',type:'bar',barWidth:'42%',data:c.M.map((m,j)=>({value:+(m.s/1e4).toFixed(2),itemStyle:{color:j===4?C.acc:C.t2,borderRadius:[8,8,4,4]}}))},
+   {id:'v',name:'ارزش افزوده',type:'line',data:c.M.map(m=>+(m.vad/1e4).toFixed(2)),smooth:.3,symbol:'circle',symbolSize:8,z:5,lineStyle:{color:C.t1,width:2.4},itemStyle:{color:C.card,borderColor:C.t1,borderWidth:2}}]},{replaceMerge:['series']})}
+ hbar('c-gi',CO.map((x,i)=>({n:x.name,v:x.M[4].g,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:INF,markLabel:`تورم ${fa(INF,1)}٪`});
+ const va=ch('c-va');if(va){const C=pal(),rows=CO.map((x,i)=>({n:x.name,i,P:x.M[4].pbt/x.M[4].vad*100,L:x.M[4].L/x.M[4].vad*100,K:x.M[4].K/x.M[4].vad*100,t:x.M[4].tfp})).sort((a,b)=>b.t-a.t);
+  const sr=(id,n,key,col,rad)=>({id,name:n,type:'bar',stack:'v',barWidth:14,data:rows.map(r=>+r[key].toFixed(2)),itemStyle:{color:col,borderColor:C.card,borderWidth:1,borderRadius:rad},emphasis:{focus:'series'}});
+  va.setOption({...A(),tooltip:{...TT(C),trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:rgba(C.acc,.06)}},formatter:ps=>{const r=rows[ps[0].dataIndex];return`<b>${esc(r.n)}</b>`+ps.map(p=>`<br>${p.marker}${p.seriesName}: ${fa(p.value,1)}٪`).join('')+`<br>بهره‌وری کل عوامل: ${fa(r.t,2)}`}},
+   grid:{left:6,right:6,top:6,bottom:4,containLabel:true},xAxis:{type:'value',inverse:true,max:100,show:false},
+   yAxis:{type:'category',position:'right',inverse:true,data:rows.map(r=>r.n),axisLine:{show:false},axisTick:{show:false},axisLabel:{...AXL(C),color:C.ink2,margin:12,formatter:(n,j)=>rows[j]&&rows[j].i===st.me?`{m|${n}}`:rows[j]&&rows[j].i===st.peer?`{p|${n}}`:n,rich:RICH(C)}},
+   series:[sr('P','سود','P',C.up,[0,7,7,0]),sr('L','نیروی انسانی','L',C.t1,0),sr('K','سرمایه','K',C.t2,[7,0,0,7])]},{replaceMerge:['series']})}
+ const r=c.rk[4],lo=(h-1)*100;$('#ladT').textContent=`رتبهٔ ${fa(r-lo)} در صد شرکت ${HN[h-1]}`;
+ const la=ch('c-lad');if(la){const C=pal(),arr=S03.slice(lo,lo+100).map(v=>({v,me:0}));arr.splice(cl(r-1-lo,0,arr.length),0,{v:M.s,me:1});
+  la.setOption({...A(),tooltip:{...TT(C),trigger:'item',formatter:p=>`<b>${p.data.me?N(ci):'رتبهٔ '+fa(lo+p.dataIndex+1)}</b><br>${p.data.me?'رتبهٔ '+fa(lo+p.dataIndex+1)+'، ':''}${fa(p.value,1)} همت`},
+   grid:{left:6,right:6,top:34,bottom:4,containLabel:true},xAxis:{type:'category',inverse:true,data:arr.map((_,j)=>fa(lo+j+1)),...AX(C),axisLabel:{...AXL(C),interval:19}},yAxis:{type:'log',...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)}},
+   series:[{id:'b',type:'bar',barCategoryGap:'25%',data:arr.map(x=>({value:+(x.v/1e4).toFixed(2),me:x.me,itemStyle:{color:x.me?C.acc:C.t2,borderRadius:[2,2,0,0]},label:x.me?{show:true,position:'top',distance:6,formatter:'شما',color:'#fff',backgroundColor:C.acc,padding:[4,9],borderRadius:8,fontFamily:FF,fontSize:13,fontWeight:600}:undefined}))}]},{replaceMerge:['series']})}};
+
+const GRK=[['s','فروش گروه','همت',g=>fa(g.s/1e4,0),'cash'],['g','رشد فروش','٪',g=>fa(g.g,1),'trend'],['roa','بازده دارایی','٪',g=>fa(g.roa,1),'pct'],['ex','صادرات','میلیون دلار',g=>fa(g.ex/1000,0),'globe']];
+const GSM=[['g','roa','رشد و بازده دارایی'],['ros','roe','بازده فروش و ارزش ویژه'],['tfp','lp','بهره‌وری']];
+VR.group=()=>{const g=G33.find(x=>x.n===GROUP),rk=k=>1+G33.filter(x=>ok(x[k])&&x[k]>g[k]).length,S=G33.reduce((a,x)=>a+x.s,0);
+ setHead(`گروه ${GROUP}`,`${fa(g.k)} شرکت، ${fa(g.s/S*100,1)}٪ فروش ۵۰۰ شرکت، ارقام جلد دوم`);
+ const box=$('#grK');if(!box.children.length)box.innerHTML=GRK.map(([k,n,u,,i])=>`<article class="card kpi" id="gr-${k}"><div class="k-h"><span class="k-l">${n}</span><span class="k-ic">${ico(i,18)}</span></div><div class="k-v"><b></b><span class="u">${u==='٪'?'':u}</span></div><div class="k-d"></div><div class="k-c"></div></article>`).join('');
+ GRK.forEach(([k,n,u,f])=>{const el=$('#gr-'+k),r=rk(k),sorted=G33.filter(x=>ok(x[k])).sort((a,b)=>b[k]-a[k]),idx=sorted.findIndex(x=>x.n===GROUP);
+  $('.k-v b',el).textContent=f(g)+(u==='٪'?'٪':'');$('.k-d',el).innerHTML=`<span class="${r<=5?'up':''}">رتبهٔ ${fa(r)}</span><span>از ${fa(G33.length)} گروه</span>${k==='g'?`<span>، تورم ${fa(INF,1)}٪</span>`:''}`;
+  mini($('.k-c',el),'g33|'+k,(W,H)=>miniBars(W,H,sorted.map(x=>Math.max(0,x[k])),sorted.map(x=>`${esc(x.n)}: ${k==='s'?fa(x.s/1e4,0)+' همت':k==='ex'?fa(x.ex/1000,0)+' میلیون دلار':fa(x[k],1)+'٪'}`),null,idx))});
+ const m=GSM.find(x=>x[0]===st.gm)||GSM[0];$('#gsSeg').innerHTML=GSM.map(x=>`<button data-gm="${x[0]}" aria-pressed="${x[0]===m[0]}">${x[2]}</button>`).join('');
+ const xk=m[0],yk=m[1],XN={g:'رشد فروش',ros:'بازده فروش',tfp:'بهره‌وری کل عوامل'}[xk],YN={roa:'بازده دارایی',roe:'بازده ارزش ویژه',lp:'بهره‌وری نیروی انسانی'}[yk],pc=xk!=='tfp';
+ const maxS=Math.max(...G33.map(x=>x.s)),pts=G33.filter(x=>ok(x[xk])&&ok(x[yk])).map(x=>({n:x.n,x:x[xk],y:x[yk],s:x.s,hl:x.n===GROUP?'me':'',neg:x[yk]<0||(xk!=='tfp'&&x[xk]<0)}));
+ scatter('c-g33',pts,{size:p=>8+22*Math.sqrt(p.s/maxS),xfmt:v=>fa(v)+(pc?'٪':''),yfmt:v=>fa(v)+(pc?'٪':''),marks:xk==='g'?[{name:`تورم ${fa(INF,1)}٪`,xAxis:INF}]:null,tip:d=>`<b>${esc(d.name)}</b><br>${XN}: ${fa(d.value[0],pc?1:2)}${pc?'٪':''}<br>${YN}: ${fa(d.value[1],pc?1:2)}${pc?'٪':''}`});
+ const s=CO.map(x=>({n:x.name,v:x.M[4].s})).sort((a,b)=>b.v-a.v),T=s.reduce((a,b)=>a+b.v,0);let cum=0;const cs=s.map(x=>(cum+=x.v)/T*100),k80=cs.findIndex(v=>v>=80)+1;
+ $('#parT').textContent=`${fa(k80)} شرکت، ${fa(cs[k80-1],0)}٪ فروش گروه`;
+ const pc2=ch('c-par');if(pc2){const C=pal();pc2.setOption({...A(),tooltip:{...TT(C),trigger:'axis',formatter:ps=>{const j=ps[0].dataIndex;return`<b>${fa(j+1)} شرکت بزرگ‌تر</b><br>${fa(cs[j],1)}٪ فروش گروه`}},
+  grid:{left:6,right:14,top:12,bottom:4,containLabel:true},xAxis:{type:'category',data:s.map((_,j)=>fa(j+1)),boundaryGap:false,...AX(C),splitLine:{show:false}},yAxis:{type:'value',min:0,max:100,interval:50,...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)+'٪'}},
+  series:[{id:'c',type:'line',data:cs.map(v=>+v.toFixed(2)),smooth:.25,symbol:'circle',symbolSize:6,lineStyle:{color:C.acc,width:2.4},itemStyle:{color:C.card,borderColor:C.acc,borderWidth:2},areaStyle:{color:grad(C.acc,.18)},markLine:{silent:true,symbol:'none',lineStyle:{color:C.g2,type:[5,4]},label:{formatter:'۸۰٪',color:C.muted,fontFamily:FF,fontSize:13},data:[{yAxis:80}]}}]},{replaceMerge:['series']})}
+ const keys=[['s','فروش'],['vad','ارزش افزوده'],['emp','کارکنان'],['assets','دارایی'],['ex','صادرات']];
+ $('#stT').innerHTML='<thead><tr><th>شاخص</th><th>میانگین</th><th>ضریب تغییرات</th><th>شما</th><th>Z</th></tr></thead><tbody>'+keys.map(([k,n])=>{const a=CO.map((c,j)=>val(j,k)).filter(ok),mm=mean(a),sd=sdev(a),v=val(st.me,k),z=sd?(v-mm)/sd:0;return`<tr><td>${n}</td><td>${fa(mm,0)}</td><td>${fa(sd/mm,2)}</td><td class="num">${fa(v,0)}</td><td><span class="pill">${fa(z,2)}</span></td></tr>`}).join('')+'</tbody>'};
+
+const strip=k=>{const a=CO.map((c,j)=>({j,v:val(j,k)})).filter(x=>ok(x.v));if(!a.length)return'';const vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),d=hi-lo||1,dir=IX[k].dir,P=v=>{const t=6+(v-lo)/d*88;return dir<0?100-t:t};
+ const ord=a.sort((x,y)=>(x.j===st.me)-(y.j===st.me)||(x.j===st.peer)-(y.j===st.peer));
+ return'<span class="tr"></span>'+ord.map(x=>`<span class="d ${x.j===st.me?'m':x.j===st.peer?'p':''}" style="inset-inline-start:${P(x.v).toFixed(1)}%" data-tip="${N(x.j)}: ${fv(k,x.v)} ${esc(fu(k))}"></span>`).join('')+[[st.me,'m'],[st.peer,'p']].map(([j,c])=>ok(val(j,k))?`<span class="nmk ${c}" style="inset-inline-start:${P(val(j,k)).toFixed(1)}%">${N(j)}</span>`:'').join('')};
+const distBar=(a,v,k)=>{const n=a.length,q=t=>a[Math.round(t*(n-1))],p5=q(.05),p25=q(.25),p50=q(.5),p75=q(.75),p95=q(.95),lo=Math.min(p5,ok(v)?v:p5),hi=Math.max(p95,ok(v)?v:p95),d=hi-lo||1,dir=IX[k].dir,P=x=>{const t=4+(x-lo)/d*92;return dir<0?100-t:t},L=(x,y)=>`inset-inline-start:${Math.min(P(x),P(y)).toFixed(1)}%;width:${Math.abs(P(y)-P(x)).toFixed(1)}%`;
+ return`<div class="dtr"><span class="w" style="${L(p5,p95)}"></span><span class="bx" style="${L(p25,p75)}" data-tip="نیمهٔ میانی: ${fv(k,p25)} تا ${fv(k,p75)}"></span><span class="ml" style="inset-inline-start:${P(p50).toFixed(1)}%" data-tip="میانه: ${fv(k,p50)}"></span>${ok(v)?`<span class="mk" style="inset-inline-start:${P(v).toFixed(1)}%" data-tip="${N(st.me)}: ${fv(k,v)}"></span>`:''}</div><div class="dlab"><span>صدک ۵: ${fv(k,p5)}</span><span>میانه: ${fv(k,p50)}</span><span>صدک ۹۵: ${fv(k,p95)}</span></div>`};
+const renderDrawer=()=>{const k=st.ind;if(!k)return;const ci=st.me,I=IX[k],v=val(ci,k),rh=rankH(ci,k),rh0=rankH(ci,k,3),rg=rankG(ci,k),pa=pctA(ci,k),pg=pctG(ci,k),D=k==='s'?{a:S03s,src:'v1'}:dist(k,'all',4);
+ $('#dwF').textContent=FAMN[I.f];$('#dwT').textContent=I.n;$('#dwD').textContent=I.def;
+ $('#dwK').innerHTML=[['۱۴۰۳',`${fv(k,v)} <small>${esc(fu(k))}</small>`],['تغییر از ۱۴۰۲',pillChg(k,ci)],[`رتبه در صد شرکت ${HN[hund(ci)-1]}`,rh?`${fa(rh.r)} ${rh0?rkDelta(rh0.r-rh.r):''}`:'—'],['رتبه در گروه',rg?`${fa(rg.r)} از ${fa(rg.n)}`:'—'],['صدک در گروه',ok(pg)?fa(pg*100,0):'—'],['صدک در ۵۰۰ شرکت',ok(pa)?fa(pa*100,0):'—']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ lines('c-dw',[{n:'میانهٔ گروه',v:YR.map((_,y)=>med(CO.map(c=>c.M[y][k]))),col:'g2',dash:true},{n:CO[st.peer].name,v:CO[st.peer].M.map(m=>m[k]),col:'g2'},{n:CO[ci].name,v:CO[ci].M.map(m=>m[k]),col:'acc',area:true}],{fmt:x=>fv(k,x)});
+ $('#dwStrip').innerHTML=strip(k);$('#dwDist').innerHTML=D?distBar(D.a,v,k):'<p class="dwd">توزیع این شاخص در جدول‌های گزارش نبود.</p>';
+ $('#dwSrc').textContent=D?(D.src==='g33'?'توزیع: ۳۳ گروه صنعتی جلد دوم (ارقام واقعی)؛ سمت چپ بهتر':'توزیع: جدول‌های جلد اول (ارقام واقعی ۵۰۰ شرکت)؛ سمت چپ بهتر'):''};
+let lastFocus=null;
+const openInd=k=>{if(!IX[k])return;st.ind=k;lastFocus=document.activeElement;closeMenu();closePal();$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false');requestAnimationFrame(()=>{renderDrawer();$('#dwX').focus()})};
+const closeDrawer=()=>{if(!st.ind)return;st.ind=null;$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true');if(lastFocus&&lastFocus.focus)lastFocus.focus()};
+
+
+const menu=$('#menu');let menuFor=null,menuPick=null;
+const closeMenu=()=>{menu.classList.remove('on');if(menuFor)menuFor.setAttribute('aria-expanded','false');menuFor=null};
+const openMenu=(anchor,html,pick,w=320)=>{if(menuFor===anchor){closeMenu();return}closeMenu();menu.innerHTML=html;menuPick=pick;menuFor=anchor;anchor.setAttribute('aria-expanded','true');menu.style.width=w+'px';const r=anchor.getBoundingClientRect(),mw=Math.min(w,innerWidth-16);menu.style.left=cl(r.right-mw,8,innerWidth-mw-8)+'px';menu.style.top=(r.bottom+8)+'px';menu.classList.add('on');
+ const q=$('input',menu);if(q){q.focus();q.addEventListener('input',()=>{const s=norm(q.value);$$('[data-pick]',menu).forEach(o=>{o.hidden=!!s&&!norm(o.textContent).includes(s)})})}};
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b&&menuPick){const f=menuPick;closeMenu();f(b.dataset.pick)}});
+const coList=(sel,skip,title)=>`<div class="mh">${title}</div><label class="mq">${ico('search',16)}<input placeholder="جست‌وجوی شرکت" aria-label="جست‌وجوی شرکت"></label><div role="listbox">`+CO.map((c,i)=>i===skip?'':`<button class="opt" data-pick="${i}" role="option" aria-selected="${i===sel}">${avatar(i,34)}<span class="t">${N(i)}<small>رتبهٔ ${fa(c.rk[4])}، ${esc(c.prov)}</small></span></button>`).join('')+'</div>';
+const setMe=i=>{i=+i;if(i===st.me)return;st.me=i;if(st.peer===i)st.peer=i?0:1;st.seen=false;render()};
+
+const pal$=$('#pal'),palQ=$('#palQ'),palL=$('#palL');let palSel=0,palRes=[];
+const palItems=()=>[...VIEWS.map(v=>({t:'بخش',n:VNAME[v],go:()=>{location.hash=v}})),...IND.map(I=>({t:'شاخص',n:I.n,sub:FAMN[I.f],go:()=>openInd(I.k)})),...CO.map((c,i)=>({t:'شرکت',n:c.name,sub:c.prov,go:()=>setMe(i)}))];
+const palDraw=()=>{const q=norm(palQ.value);palRes=palItems().filter(x=>!q||norm(x.n+' '+(x.sub||'')).includes(q)).slice(0,14);palSel=0;palL.innerHTML=palRes.map((x,j)=>`<li class="po${j?'':' hl'}" role="option" aria-selected="${!j}" data-j="${j}"><span class="pt">${x.t}</span><span class="pn">${esc(x.n)}</span>${x.sub?`<small>${esc(x.sub)}</small>`:''}</li>`).join('')||'<li class="pe">موردی پیدا نشد</li>'};
+const openOv=o=>{closeMenu();o.classList.add('on');o.setAttribute('aria-hidden','false')};
+const closeOv=o=>{o.classList.remove('on');o.setAttribute('aria-hidden','true')};
+const openPal=()=>{openOv(pal$);palQ.value='';palDraw();setTimeout(()=>palQ.focus(),40)};
+const closePal=()=>closeOv(pal$);
+palQ.addEventListener('input',palDraw);
+palQ.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!palRes.length)return;palSel=cl(palSel+(e.key==='ArrowDown'?1:-1),0,palRes.length-1);$$('#palL .po').forEach((li,j)=>{li.classList.toggle('hl',j===palSel);li.setAttribute('aria-selected',j===palSel)});const li=$$('#palL .po')[palSel];if(li)li.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){const x=palRes[palSel];if(x){closePal();x.go()}}});
+palL.addEventListener('click',e=>{const li=e.target.closest('.po');if(li){const x=palRes[+li.dataset.j];closePal();if(x)x.go()}});
+[pal$,$('#dmod')].forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOv(o)}));
+
+const render=()=>{fix();head();moveInd();VR[st.view]();if(st.ind)renderDrawer();replay=false;save()};
+const show=v=>{if(!VNAME[v])v='overview';const changed=st.view!==v;st.view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $$('#nav a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $$(`#v-${v} .card, #v-${v} .mdp`).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));replay=true;if(changed&&scrollY>150)scrollTo({top:0});render()};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(t.closest('#meBtn'))openMenu($('#meBtn'),coList(st.me,-1,'شرکت'),setMe);
+ else if((b=t.closest('[data-dd]'))){const k=b.dataset.dd;
+  if(k==='peer')openMenu(b,coList(st.peer,st.me,'رقیب'),i=>{st.peer=+i;render()});
+  else if(k==='base')openMenu(b,`<div class="mh">مبنای مقایسه</div>`+[['g','گروه صنعتی','۱۱ شرکت گروه'],['a','۵۰۰ شرکت','توزیع واقعی جلد اول']].map(([v,n,s])=>`<button class="opt" data-pick="${v}" aria-selected="${st.base===v}"><span class="t">${n}<small>${s}</small></span></button>`).join(''),v=>{st.base=v;render()},280);
+  else openMenu(b,`<div class="mh">خانوادهٔ شاخص</div>`+[['all','همه',IND.length],...FAM.map(([f,n])=>[f,n,IND.filter(I=>I.f===f).length])].map(([f,n,c])=>`<button class="opt" data-pick="${f}" aria-selected="${st.fam===f}">${f==='all'?`<span class="oi">${ico('list',16)}</span>`:`<span class="oi">${ico(FICON[f],16)}</span>`}<span class="t">${n}<small>${fa(c)} شاخص</small></span></button>`).join(''),f=>{st.fam=f;render()},300)}
+ else if(t.closest('#menuBtn'))openMenu($('#menuBtn'),`<div class="vgrid">${VIEWS.map(v=>`<button class="opt" data-pick="${v}" aria-selected="${st.view===v}">${ico(VICON[v],20)}<span>${VNAME[v]}</span></button>`).join('')}<button class="opt" data-pick="data">${ico('db',20)}<span>داده‌ها</span></button></div>`,v=>{if(v==='data'){openOv($('#dmod'));return}location.hash=v},320);
+ else if(t.closest('#srBtn'))openPal();
+ else if(t.closest('#dataBtn')){openOv($('#dmod'));setTimeout(()=>$('#raw').focus(),50)}
+ else if(t.closest('#dmX'))closeOv($('#dmod'));
+ else if(t.closest('#thBtn')){const d=!document.documentElement.classList.contains('dark');document.documentElement.classList.toggle('dark',d);$('#thBtn').setAttribute('aria-checked',d);try{localStorage.setItem('imi-theme',d?'dark':'light')}catch(x){}setTimeout(render,40)}
+ else if((b=t.closest('[data-tog]')))togSeries(b);
+ else if((b=t.closest('[data-mode]'))){st.mode=b.dataset.mode;save();md()}
+ else if((b=t.closest('[data-cat]'))){st.fam=b.dataset.cat;md();updFilters()}
+ else if((b=t.closest('[data-psort]'))){st.psort=b.dataset.psort;md()}
+ else if((b=t.closest('[data-cmp]'))){st.cmp=+b.dataset.cmp;$$('#mdList [data-cmp]').forEach(r=>r.setAttribute('aria-selected',+r.dataset.cmp===st.cmp));h2hCard()}
+ else if((b=t.closest('[data-setpeer]'))){st.peer=+b.dataset.setpeer;render()}
+ else if((b=t.closest('[data-preset]'))){simPreset(b.dataset.preset);simSide(false);simCard(false)}
+ else if((b=t.closest('.mrow[data-k]')))selRow(b.dataset.k);
+ else if((b=t.closest('[data-gm]'))){st.gm=b.dataset.gm;VR.group()}
+ else if((b=t.closest('[data-ind]')))openInd(b.dataset.ind);
+ else if((b=t.closest('#scT tr.row')))openInd(b.dataset.k);
+ else if(t.closest('#dwX')||t===$('#scrim'))closeDrawer()});
+document.addEventListener('input',e=>{if(e.target.matches('[data-sim]')){sim[e.target.dataset.sim]=+e.target.value;simSide(false);simCard(false);return}if(e.target.matches('[data-q]')){st.q=e.target.value;$$('[data-q]').forEach(x=>{if(x!==e.target)x.value=st.q});const n=1+(st.base!=='g')+(st.fam!=='all')+(st.q?1:0);$$('.fc').forEach(x=>{x.textContent=fa(n)});if(st.view==='overview')md();else if(st.view==='scorecard')VR.scorecard()}});
+document.addEventListener('pointerdown',e=>{if(menuFor&&!menu.contains(e.target)&&!menuFor.contains(e.target))closeMenu()});
+$('#mdList').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const rows=$$('#mdList .mrow[data-k]'),i=rows.findIndex(r=>r.dataset.k===st.sel),n=rows[cl(i+(e.key==='ArrowDown'?1:-1),0,rows.length-1)];if(n){selRow(n.dataset.k);n.focus();n.scrollIntoView({block:'nearest'})}});
+$('#scT').addEventListener('keydown',e=>{const r=e.target.closest('tr.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInd(r.dataset.k)}});
+document.addEventListener('keydown',e=>{const typing=/input|textarea/i.test((document.activeElement||{}).tagName||'');
+ if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();openPal()}else if(e.key==='Escape'){if(pal$.classList.contains('on'))closePal();else if($('#dmod').classList.contains('on'))closeOv($('#dmod'));else if(menuFor)closeMenu();else closeDrawer()}else if(e.key==='/'&&!typing){e.preventDefault();openPal()}else if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-tog],.kpi[data-ind]'))e.target.click()});
+addEventListener('scroll',()=>{if(menuFor)closeMenu();$('#top').classList.toggle('scrolled',scrollY>4)},{passive:true});
+addEventListener('resize',moveInd);
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t||!t.dataset.tip){tip.classList.remove('on');return}tip.textContent=t.dataset.tip;tip.style.left=cl(e.clientX-tip.offsetWidth/2,8,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+20+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+20)+'px';tip.classList.add('on')});
+
+const NUMF=['s','g','va','lab','cap','at','er','emp','ex','cr','nca','cfos','icr','pe','mret'];
+const raw=$('#raw'),setRaw=()=>{raw.value='[\n'+SRC.map(c=>JSON.stringify(c)).join(',\n')+'\n]'};
+$('#ap').addEventListener('click',()=>{const err=$('#err');try{const a=JSON.parse(raw.value);if(!Array.isArray(a)||a.length<3||a.length>40)throw Error('بین ۳ تا ۴۰ شرکت لازم است');
+  const out=a.map((o,i)=>{const row=`ردیف ${fa(i+1)}`;if(!o||typeof o.name!=='string'||!o.name.trim())throw Error(`نام شرکت در ${row} نیست`);const r={name:o.name.replace(/[{}|]/g,'').trim().slice(0,60),hold:o.hold?1:0,prov:String(o.prov||'—').slice(0,40),own:String(o.own||'').slice(0,40),listed:o.listed?1:0};
+   NUMF.forEach(f=>{const v=Number(o[f]);if(!isFinite(v))throw Error(`مقدار ${f} در ${row} عدد نیست`);r[f]=v});
+   if(['s','va','lab','cap','at','er','emp'].some(f=>r[f]<=0))throw Error(`s، va، lab، cap، at، er و emp در ${row} باید مثبت باشند`);
+   const p=o.p&&typeof o.p==='object'?o.p:{};r.p={};FIELDS.forEach(f=>{const v=Number(p[f]);r.p[f]=isFinite(v)&&(v>0||['ex','pe','mret'].includes(f))?v:r[f]});return r});
+  SRC=out;CO=build(SRC);ver++;SK.prev=null;scBuilt=false;err.style.color='var(--up)';err.textContent='اعمال شد';replay=true;render()}catch(x){err.style.color='var(--dn)';err.textContent=x.message}});
+$('#rs').addEventListener('click',()=>{SRC=SAMPLE.map(o=>JSON.parse(JSON.stringify(o)));CO=build(SRC);ver++;SK.prev=null;scBuilt=false;st.me=2;st.peer=1;setRaw();$('#err').textContent='';replay=true;render()});
+
+$$('[data-ic]').forEach(el=>{el.innerHTML=ico(el.dataset.ic,el.classList.contains('k-ic')?18:el.classList.contains('ni')?15:18)});
+$('#thBtn').setAttribute('aria-checked',document.documentElement.classList.contains('dark'));
+setRaw();fix();show(location.hash.slice(1));
+Promise.race([Promise.all(['400 14px w_Epsilon','600 14px w_Epsilon','700 14px w_Epsilon'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).finally(()=>{fontsReady=true;replay=true;render();requestAnimationFrame(()=>{moveInd();$('#nav').classList.add('ready')})});
+}
+</script>
+</body>
+</html>
