@@ -35,7 +35,7 @@ svg{flex:none}
 .logo svg{height:44px;width:auto;display:block;fill:currentColor}
 .brand b{display:block;font-size:17px;font-weight:700;direction:ltr;text-align:right}
 .brand small{display:block;font-size:13px;color:var(--muted)}
-.yearbox{flex:none;height:44px;padding:0 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;transition:background-color .4s}
+.yearbox{flex:none;height:44px;padding:0 10px 0 14px;display:flex!important;align-items:center;gap:4px;cursor:pointer;color:inherit;font:inherit;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;transition:background-color .4s}
 .pillnav{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--navy);flex:none}
 .pillnav a{position:relative;z-index:1;display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;color:rgba(255,255,255,.68);text-decoration:none;font-size:14px;white-space:nowrap;transition:color .25s}
 .pillnav a:hover,.pillnav a.on{color:#fff}
@@ -48,6 +48,8 @@ svg{flex:none}
 .ib .sun{display:none}
 .dark .ib .sun{display:grid}
 .dark .ib .moon{display:none}
+.yearbox:hover{border-color:var(--line2)}
+.yearbox [data-ic]{color:var(--muted)}
 .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:#e4ebf7;color:#2c4372;flex:none}
 .dark .av{background:#26375a;color:#c9d8f5}
 .av.me,.dark .av.me{background:var(--acc);color:#fff}
@@ -398,7 +400,7 @@ textarea{width:100%;min-height:260px;font:13px/1.6 ui-monospace,Consolas,monospa
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 87.33 239.37"><path d="M15.58,239.37c-.17-1.26.22-2.48.89-3.53.55-.86,2.850-2.07,3.79-2.21,1.76-.26,3.54-.06,5.46-.5.18-.04.13-.41.34-.47,5.28-1.4,6.15-6.1,6.77-11.16,1.06-8.59.31-15.13-.94-23.52-.96-6.48-1.45-11.36-1.45-17.96,0-1.64-.02-3.29,0-4.93-1.3.36-2.46-.32-3.49-.47-.77-.11-1.62.1-2.37-.03s-1.58-.83-2.650-.47c-.52-.49.21-.43.37-.65,4.36-6.07,9.26-11.92,13.88-17.76.95-1.21,1.86-2.79,2.91-3.94.36-.39.6-.83,1.17-.67l10.55,26.5c.07.49-.02.31-.35.35-1.51.21-4.65-.68-6.25-.95-.57-.09-1.2,0-1.77,0,.02.87-.41,1.66-.49,2.51-.27,2.95.03,7.31.53,10.25.03.15.37,1.32.43,1.47.33.84,1.34-1.46,1.44-1.59,8.1-10.55,14.28-19.23,12.93-33.64-.13-1.34-.83-3.03-.97-4.42-.47-.47-6.57,1.75-7.66,1.9l5.75-25.9,18.92,18.23c.21.33.07.32-.18.46-1.04.6-1.11.29-2.05.5-.07.02-.55.3-1.22.49-1.13.32-2.29.77-3.48.96-.35.99.28,1.83.41,2.56,3.89,22.87-6.6,35.67-19.61,51.91-.48.6-1.62,1.21-1.64,2,.35,1.56.51,3.15.76,4.73.42,2.66,1.12,5.52,1.36,8.23.51,5.74-.85,11.58,5.34,14.51,3.020,1.43,3.98.97,7.02,1.42,1.17.17,3.45,1.61,4.04,2.69.43.8.79,2.16.89,3.06H15.58Z"/><path d="M47.31,38.3c.37.31,1.06,1.35,1.42,1.84,3.26,4.53,6.33,9.43,9.6,14,.37.52,4.17,4.99,3.74,5.37-2.4.58-4.82.29-7.18.97l-.51,5.13c-1.69,10.41-5.55,14.66-11.48,22.86-.27.37-1.35,2.59-1.48,2.66-.22.13-.71-.03-1.1.11-.05.02-.43.64-.65.79-2.28,1.6-4.52,3.31-6.74,4.99-.43.33-3.46,3.28-3.94,2.78.21-.89-.75-1.66-.91-2.35-.05-.24.38-2.8.48-3.23,2.48-10.6,12.18-16.73,14.74-27.21.39-1.59.45-3.4.77-5-.24-1.1-.89-.19-1.56-.11-1.07.13-2.34-.14-3.36,0-.78.11-1.57.91-2.5.37.45-.3.39-.81.57-1.23,3.04-6.83,5.98-13.96,8.99-20.9.24-.55.28-1.33.63-1.96s.31,0,.45.12Z"/><path d="M39.93,113.14c-.98,1.72-2.95,3.78-4.12,5.46-2.81,4.02-5.48,8.14-8.25,12.2-.32.46-1.22,1.26-1.43,1.74-.2.44.2.31.35.36,1.39.46,2.48.6,3.96.48-.25,2.49-1.14,5.12-1.41,7.58-.21,1.86-.43,5.12-.41,6.97.03,3.21.79,6.54,1.85,9.56,0,.37-.76.71-.97,1.020-1.48,2.1-3.32,4.14-4.79,6.24-.58.83-.73,2.38-1.99.47-6.99-10.58-4.14-28.73-.83-40.27.83-2.91,2.17-5.72,2.83-8.69-.82-.58-1.81-.72-2.69-1.11-.36-.16-1.23-.74-1.59-.9-.32-.15-2.95-.72-2.44-1.46l20.61-15.83c.09.62.38,1.2.46,1.82.45,3.65.67,7.36.99,11,.14,1.6.83,1.76-.1,3.39Z"/><path d="M54.74,70.93c5.83,6.02,11.91,11.77,17.87,17.72-.67.76-1.52.44-2.23.6-.12.03-1.89.92-2.01.95-.41.1-2.54.38-2.73.63-.06.21-.18.43-.15.66.13.92.75,2.5.88,3.41,1.39,9.22-.87,17.47-5.73,24.75-.37.56-2.74,4.06-3.030,4.14-.93.24-1.06-1.64-1.32-2.21-1.17-2.5-2.3-5.06-3.35-7.68-.09-.22-.45-.2-.47-.33-.05-.4,1.9-3.7,2.21-4.49,1.74-4.37,2.13-9.49,1.03-14.08-.48-2.03-2.73-.38-4.09,0-.84.23-1.92.34-2.81.54-.21.05-.57.53-.65.43l5.75-25.9c.41.11.55.58.82.86Z"/><path d="M66.27,56.28c6.62,4.77,13.96,8.93,20.33,13.72.17.13,1.22.09.44.54-.37.22-1.09.41-1.29.52-.78.43-1.54.97-2.32,1.39-.85.45-2.67.82-2.67,1.85l1.42,4.78c.45,5.4-.34,9.98-2.8,14.67-.26.49-2.15,2.38-.48,2.17.45-.05.89-.39,1.49-.43,1.98-.15,4.12.11,6.11,0l-4.55,12.95-.66-.42-3.42-11.09-8.14,8.15c.81-4.07.25-7.92-.24-11.99.91.39,1.26-.44,1.37-.47,2.21-.56,4.17-.86,6.17-1.46.33-.1,2.03-.7,2.04-.83-.84-1.01-1.78-1.99-2.72-2.9-.63-.61-3.71-3.03-3.98-3.63-.48-1.05-.37-4.15-1.07-4.88-.62-.64-.5.08-.8.24-.27.14-1.47.44-1.66.57-.14.09.02.49-.18.41l-3.86-3.82c.06-6.89.46-13.76.63-20.64.07-.09.69.48.84.59Z"/><path d="M26.29.13c.76.36,1.92,1.29,2.79,1.75,5.9,3.15,12.08,6.24,17.73,9.59.23.13,2.68.84,1.65,1.51-.82.53-1.71,1.020-2.5,1.53-1.070.69-2.21,1.34-3.31,1.97-.1.95.54,1.15.72,1.49,2.18,4.18,4.7,8.87,6.21,13.44.58,1.75,1.12,3.73.98,5.56-1.09-1.28-1.9-2.78-2.88-4.14-.12-.17-.36-.2-.46-.36-.32-.47-.28-1.41-.96-1.26l-4.68,11.03c-1.01-3.42-1.87-6.87-3.19-10.23-.48-1.22-4.01-9.07-4.65-9.36-.21-.1-.41-.16-.61,0l-4.79,3.26h-1.01S25.4.41,25.4.41c-.14-.56.57-.42.89-.28Z"/><path d="M21.42,24.42c5.11,6.26,9.8,12.6,14.76,18.92.08.54-.09.27-.36.34-1.55.39-3.01.6-4.56.96-.4.09-.89-.02-1.3.01-.74.65,6.32,7.63,7.16,8.3l-4.05,9.92c-.85-.02-1.24-.9-1.78-1.34-3.84-3.13-7.77-7.16-10.43-11.31-.28-.44-1.79-3.5-1.970-3.61-.8-.46-1.75.34-2.45.44-.59.08-1.28-.09-1.92,0-.96.14-2.010.82-3.25.47l8.74-24.22c.55-.88,1.18.84,1.41,1.12Z"/><path d="M15.2,49.82c2.63,2.23,4.74,5.07,7.1,7.59,3.5,3.74,7.04,7.34,10.53,11.1.2.44-6.49,1.58-6.92,2.07-.15.27.52,1.65.64,2.06.35,1.19.64,2.36,1.17,3.62.81,1.96,1.91,3.78,2.9,5.64-.67.88-1.1,1.88-1.62,2.85-.95,1.76-2.020,3.71-2.85,5.63-.14.33.15.96-.38,1.26-.49.11-.32-.2-.47-.47-2.18-4.01-4.04-8.97-5.9-13.25-.09-.2-.37-.17-.45-.38-.13-.35.2-1.23-.68-.72-.13.07-.87,1.84-1.24,1.39l-1.48-4.76c-.71-.62-6.18,1.48-7.39,1.4l3.66-14.2c1.15-2.93,1.58-6.08,2.4-9.11.14-.51.37-1.43.53-1.86.24-.64.37.05.47.13Z"/><path d="M3.59,142.97s-.08.25.21.44c1.82,1.23,3.68,2.58,5.44,3.96.91.71,5.49,4.27,5.83,4.84.66,1.11.33,2.41.56,3.52.79,3.75,2.31,8.2,4.29,11.48.3.51,1.23,1.06,1.36,1.8.09.64-1.47,1.92-1.85,2.43-.84,1.11-1.58,2.36-2.42,3.46-.38.5-1.28.8-1.19,1.62l10.99,1.47c.54.91.03,1.75.02,2.71-.01,1.9.28,3.75.25,5.65-.13.15-2.55-1.040-2.91-1.23-4.99-2.71-10.53-8.46-13.47-13.21-.54-.88-2.76-5.43-3.04-5.6-.64-.39-1.4.49-1.64.58-1.31.51-2.59,1.02-3.92,1.5-.09.03-.87.94-1.4.45-.4-.38.39-4.56.48-5.4.6-6.13.75-12.98,1.9-18.97.06-.31-.19-2.03.5-1.53Z"/><path d="M47.21,108.92l1.95,5.08c1.28,2.27,2.18,5.04,3.32,7.51-2.26,9.89-4.35,19.86-6.64,29.79-.21.9-.24,1.84-.53,2.83-.1.34.15.42-.48.36l-3.84-10.07c-.57-.14-.39.11-.53.31-.32.46-.56,1.09-1.010,1.51l-1.33,1.06,1.44-16.31c-2.61.22-4.89-.83-7.55-.48l-.12-.48,15.33-21.11Z"/><path d="M83.71,127.56c.03.07.35.06.4.22.49,1.67-1.82.47-2.52.33-1-.21-2.33-.3-3.33-.5-.49-.1-.82-.69-1.33-.37-1.73,3.19-3.72,6.44-6.48,8.83-.2.18-.47.18-.69.35-.43.34-.42.94-.97.78l-6.95-6.88c-.22-1.07.26-.63.62-.88.26-.18,3.34-3.22,3.44-3.44.89-1.88-.36-1.07-1.54-1.28-.85-.15-2.27-.74-3.14-.94-.59-.13-1.36.25-1.78-.37l16.89-19.78c.27-.12,1.82,4.97,1.97,5.46,1.81,5.68,3.54,11.53,5.28,17.26.12.39-.04.81.13,1.2Z"/><path d="M12.22,114.2s-.09.33.19.46c2.25,1.05,4.54,1.8,6.72,2.87.66.32,1.12-.13,1.26,1.11.12,1.010-.43.78-.49,1-.52,2.02-1,4.04-1.5,5.89-2.04,7.5-3.71,14.88-3.3,22.72-3.22-2.38-5.98-5.33-8.15-8.63l-6.94,3.35,1.2-25.9,15.81,10.55c-.62-1.49-1.62-2.8-2.33-4.26-1.03-2.12-2.54-5.84-2.93-8.1-.07-.41-.11-1.5.46-1.06Z"/><path d="M18.2,83.5l8.41,18.56-15.11,11.65-.72-8.15c-.97-.06-2.020.1-2.98-.01-1.31-.15-2.36-.36-3.85-.47-.36-.03-.69.19-.59-.36l14.17-21.18.67-.04Z"/><path d="M62.31,53.28c-.44.1-.47-.14-.68-.4-2.02-2.39-4.02-5.9-5.79-8.54-.53-.79-1.92-2.01-2.11-2.99-.13-.67.2-1.21.21-1.85.05-3.56-.06-7.13,0-10.68l.88.09c6.77,4.57,13.48,9.26,20.32,13.73.19.13.57.06.62.22.33,1.14-.36.68-.78.84-.12.05-1.14.81-1.35.92-1.37.7-2.89,1.47-4.35,1.95,1.33,2.87,1.92,5.99,2.4,9.11l-9.35-5.75v3.36Z"/><path d="M79.8,132.42l5.27,25.42c-.59.41-4.32-1.11-5.22-1.37-.57-.17-1.34-.52-1.42-.54-1.31-.35-.89.25-1.17.92-1.8,4.26-3.96,8.5-7.05,12.02-.01-.42-.04-.84.05-1.26,1.28-5.97.91-9.98-.04-15.9-.25-1.57.18-.85,1.02-1.07,1.92-.49,4.89-1.93,6.8-2.39.49-.12,1.16.21,1.51-.37l-.15-.62-7.75-7.65c.18,0,.33-.05.45-.19,1.31-1.47,5.5-5.91,6.84-6.78.29-.19.48-.3.85-.23Z"/><path d="M63.03,12.04l-2.4,16.78-9.11-6.23c-.78-.53-.41,2.01-.47,2.52-.06.44.08.39-.48.36,0-.31.06-.59-.08-.89-.74-1.53-2.21-3.64-2.68-5.34-.09-.32-.16-.63-.12-.97l15.34-6.24Z"/><path d="M5.5,76.79s-.11.32.19.46c2.89,1.33,5.53,2.97,8.29,4.72.18.12.42.09.63.09l-9.11,13.43c.28-6.22-.69-12.37-.48-18.58-.03-.21.43-.15.47-.11Z"/></svg></span>
       <span><b>IMI-100</b><small>نمایه شرکت‌های برتر</small></span>
     </a>
-    <span class="yearbox" data-tip="سال مالی ۱۴۰۳، رتبه‌بندی ۱۴۰۴">۱۴۰۳</span>
+    <button class="yearbox" id="yrBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="انتخاب سال مالی" data-tip="سال مالی"><span id="yrV">۱۴۰۳</span><span data-ic="chev"></span></button>
     <nav class="pillnav" id="nav" aria-label="بخش‌ها">
       <span class="pind" id="pind"></span>
       <a href="#overview" data-v="overview">نمای کلی</a>
@@ -510,6 +512,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const RAW=JSON.parse($('#imi-data').textContent),SAMPLE=JSON.parse($('#co-data').textContent);
 const Q=RAW.Q,S03=RAW.S03,S02=RAW.S02,G33=RAW.G;
 const INF=33.6,FX=450000,TAX=.2,GROUP='فلزات غیرآهنی',FF="w_Epsilon, Tahoma, sans-serif";
+let Y=4;try{const v=+JSON.parse(localStorage.getItem('imi-dash3')||'{}').y;if(v>=1&&v<=4)Y=v}catch(e){}
 const YR=['۱۳۹۹','۱۴۰۰','۱۴۰۱','۱۴۰۲','۱۴۰۳'],HN=['اول','دوم','سوم','چهارم','پنجم'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ok=v=>v!=null&&isFinite(v);
@@ -568,8 +571,8 @@ const VNAME={overview:'نمای کلی',scorecard:'کارنامه',profit:'سو�
 const FIELDS=['va','lab','cap','at','er','emp','ex','cr','cfos','icr','pe','mret','nca'];
 
 const G33V={};['tp','tfp','lp','kp'].forEach(k=>{G33V[k]=nums(G33.map(g=>g[k])).sort((a,b)=>a-b)});
-const S03s=nums(S03).sort((a,b)=>a-b);
-const dist=(k,h,y)=>{if(G33V[k])return{a:G33V[k],n:100,src:'g33'};const e=Q[k];if(!e)return null;const t=(h!=='all'&&e[h]&&e[h][0])?e[h]:e.all;if(!t||!t[0])return null;return{a:(y===3&&t[1])?t[1]:t[0],n:h!=='all'&&t===e.all?100:t[2]||100,src:'v1'}};
+const S03s=nums(S03).sort((a,b)=>a-b),S02s=nums(S02).sort((a,b)=>a-b),SD=y=>y===4?S03s:y===3?S02s:S02s.map(v=>v/1.4**(3-y));
+const dist=(k,h,y)=>{if(G33V[k])return{a:G33V[k],n:100,src:'g33'};const e=Q[k];if(!e)return null;const t=(h!=='all'&&e[h]&&e[h][0])?e[h]:e.all;if(!t||!t[0])return null;return{a:(y<4&&t[1])?t[1]:t[0],n:h!=='all'&&t===e.all?100:t[2]||100,src:'v1'}};
 const cdf=(a,v)=>{const n=a.length;if(!n)return .5;if(v<=a[0])return 0;if(v>=a[n-1])return 1;let i=0;while(i<n-2&&a[i+1]<=v)i++;const d=a[i+1]-a[i];return(i+(d>0?(v-a[i])/d:0))/(n-1)};
 const calc=(r,listed)=>{const s=r.s,vad=s*r.va/100,L=vad*r.lab/100,K=vad*r.cap/100,pbt=vad-L-K,assets=s/r.at,eq=assets*r.er/100,np=pbt*(1-TAX),op=r.icr>1?pbt/(1-1/r.icr):pbt,mv=listed&&r.pe>0&&np>0?r.pe*np:null;
  return{s,vad,L,K,pbt,assets,eq,ros:pbt/s*100,roa:pbt/assets*100,roe:pbt/eq*100,at:r.at,er:r.er,nca:r.nca,dr:1-r.er/100,tp:pbt<s?s/(s-pbt):null,tfp:L+K>0?vad/(L+K):null,lp:L>0?vad/L:null,kp:K>0?vad/K:null,emp:r.emp,spc:s*1000/r.emp,ex:r.ex,expc:r.ex/r.emp,exr:r.ex*1e3*FX/(s*1e9)*100,cr:r.cr,cfos:r.cfos,cfop:op>0?r.cfos*s/op:null,icr:r.icr,mv,pe:mv?r.pe:null,pb:mv?mv/eq:null,mret:mv?r.mret:null}};
@@ -586,15 +589,15 @@ let SRC=SAMPLE.map(o=>JSON.parse(JSON.stringify(o))),CO=build(SRC);
 const st={me:2,peer:1,base:'g',view:'overview',fam:'all',q:'',mode:'cat',psort:'s',cmp:null,sel:'s',gm:'roa',ind:null,seen:false};
 try{const s=JSON.parse(localStorage.getItem('imi-dash3')||'{}');['me','peer','base','mode'].forEach(k=>{if(s[k]!=null)st[k]=s[k]})}catch(e){}
 const fix=()=>{st.me=cl(st.me|0,0,CO.length-1);st.peer=cl(st.peer|0,0,CO.length-1);if(st.peer===st.me)st.peer=st.me?0:1;if(st.base!=='a')st.base='g';if(!IX[st.sel])st.sel='s';if(!['cat','trend','peers','sim'].includes(st.mode))st.mode='cat'};
-const save=()=>{try{localStorage.setItem('imi-dash3',JSON.stringify({me:st.me,peer:st.peer,base:st.base,mode:st.mode}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('imi-dash3',JSON.stringify({me:st.me,peer:st.peer,base:st.base,mode:st.mode,y:Y}))}catch(e){}};
 
-const val=(ci,k,y=4)=>{const v=CO[ci].M[y][k];return ok(v)?v:null};
-const hund=ci=>cl(Math.ceil(CO[ci].rk[4]/100),1,5);
-const rankH=(ci,k,y=4)=>{const v=val(ci,k,y);if(v==null)return null;const h=hund(ci);
- if(k==='s'){if(y===4)return{r:CO[ci].rk[4]-(h-1)*100,n:100};let r=1;for(let j=(h-1)*100;j<h*100;j++)if(ok(S02[j])&&S02[j]>v)r++;return{r,n:100}}
+const val=(ci,k,y=Y)=>{const v=CO[ci].M[y][k];return ok(v)?v:null};
+const hund=ci=>cl(Math.ceil(CO[ci].rk[Y]/100),1,5);
+const rankH=(ci,k,y=Y)=>{const v=val(ci,k,y);if(v==null)return null;const h=hund(ci);
+ if(k==='s')return{r:cl(CO[ci].rk[y]-(h-1)*100,1,100),n:100};
  const D=dist(k,String(h),y);if(!D)return null;const p=cdf(D.a,v);return{r:cl(1+Math.round((IX[k].dir<0?p:1-p)*D.n),1,D.n+1),n:D.n+1}};
 const rankG=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const o=CO.map((c,j)=>val(j,k)).filter(ok),d=IX[k].dir;return{r:1+o.filter(x=>d<0?x<v:x>v).length,n:o.length}};
-const pctA=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const D=k==='s'?{a:S03s}:dist(k,'all',4);if(!D)return null;const p=cdf(D.a,v);return IX[k].dir<0?1-p:p};
+const pctA=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const D=k==='s'?{a:SD(Y)}:dist(k,'all',Y);if(!D)return null;const p=cdf(D.a,v);return IX[k].dir<0?1-p:p};
 const pctG=(ci,k)=>{const v=val(ci,k);if(v==null)return null;const o=CO.map((c,j)=>j===ci?null:val(j,k)).filter(ok);if(!o.length)return null;const d=IX[k].dir;return(o.filter(x=>d<0?x>v:x<v).length+o.filter(x=>x===v).length/2)/o.length};
 const pct=(ci,k)=>st.base==='g'?pctG(ci,k):pctA(ci,k);
 const baseName=()=>st.base==='g'?'گروه':'۵۰۰ شرکت';
@@ -603,14 +606,14 @@ const fu=k=>IX[k].u==='٪'?'':IX[k].u;
 const N=ci=>esc(CO[ci].name);
 const hue=()=>215;
 const avatar=(ci,s=44)=>`<span class="av${ci===st.me?' me':''}" style="--h:${hue(ci)};width:${s}px;height:${s}px">${esc(CO[ci].name.trim().charAt(0))}</span>`;
-const chg=(k,ci)=>{const a=val(ci,k,4),b=val(ci,k,3);if(a==null||b==null)return null;if(IX[k].u==='٪')return{d:a-b,pp:1};if(!b)return null;return{d:(a/b-1)*100,pp:0}};
+const chg=(k,ci)=>{const a=val(ci,k,Y),b=val(ci,k,Y-1);if(a==null||b==null)return null;if(IX[k].u==='٪')return{d:a-b,pp:1};if(!b)return null;return{d:(a/b-1)*100,pp:0}};
 const chgCls=(k,c)=>{const dir=IX[k].dir;if(!c||Math.abs(c.d)<.05||!dir)return'';return(dir>0?c.d>0:c.d<0)?'up':'dn'};
 const chgTxt=c=>c?`${c.d>0?'↑':c.d<0?'↓':''} ${fa(Math.abs(c.d),1)}${c.pp?' واحد':'٪'}`:'—';
-const delta=(k,ci=st.me)=>{const c=chg(k,ci);return c?`<span class="${chgCls(k,c)}">${chgTxt(c)}</span><span>از ۱۴۰۲</span>`:'<span>—</span>'};
+const delta=(k,ci=st.me)=>{const c=chg(k,ci);return c?`<span class="${chgCls(k,c)}">${chgTxt(c)}</span><span>از ${YR[Y-1]}</span>`:'<span>—</span>'};
 const pillChg=(k,ci=st.me)=>{const c=chg(k,ci);return c?`<span class="pill ${chgCls(k,c)}">${chgTxt(c)}</span>`:'<span class="pill">—</span>'};
 const rkDelta=d=>d?`<span class="rd ${d>0?'up':'dn'}">${d>0?'↑':'↓'}${fa(Math.abs(d))}</span>`:'';
 const baseRange=k=>{if(st.base==='g'){const a=CO.map((c,j)=>val(j,k)).filter(ok);return a.length?{lo:Math.min(...a),hi:Math.max(...a),md:med(a)}:null}
- const D=k==='s'?{a:S03s}:dist(k,'all',4);if(!D)return null;const a=D.a,q=t=>a[Math.round(t*(a.length-1))];return{lo:q(.05),hi:q(.95),md:q(.5)}};
+ const D=k==='s'?{a:SD(Y)}:dist(k,'all',Y);if(!D)return null;const a=D.a,q=t=>a[Math.round(t*(a.length-1))];return{lo:q(.05),hi:q(.95),md:q(.5)}};
 
 const charts={};let fontsReady=false,replay=true,ver=0,uid=0;
 const roE=new ResizeObserver(es=>es.forEach(e=>{const c=charts[e.target.id];if(c)c.resize();if(e.target._draw)e.target._draw(true)}));
@@ -665,7 +668,7 @@ const miniLine=(W,H,vals,tips,col)=>{const white=col==='#fff';const v=vals.map(x
 const mini=(el,key,fn,obs=true)=>{el._draw=noAnim=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;el.innerHTML=fn(W,H);if(noAnim&&el.firstElementChild)el.firstElementChild.classList.add('na')};if(!replay&&el.dataset.key===key)return;el.dataset.key=key;el._draw(false);if(obs&&!el._ro){el._ro=1;roE.observe(el)}};
 
 const setHead=(t,sub)=>{$('#h1').textContent=t;$('#sub').innerHTML=sub};
-const head=()=>{const c=CO[st.me];const a=$('#meAv');a.textContent=c.name.trim().charAt(0);$('#meBtn').dataset.tip=`${c.name}، تغییر شرکت`};
+const head=()=>{const c=CO[st.me];$('#yrV').textContent=YR[Y];const a=$('#meAv');a.textContent=c.name.trim().charAt(0);$('#meBtn').dataset.tip=`${c.name}، تغییر شرکت`};
 const moveInd=()=>{const a=$('#nav a.on'),ind=$('#pind');if(!a||!a.offsetWidth)return;ind.style.width=a.offsetWidth+'px';ind.style.transform=`translateX(${a.offsetLeft}px)`};
 
 const tickSet=(el,k,ci=st.me)=>{const R=baseRange(k),v=val(ci,k),[rg,vl,mdn]=el.children;if(!R||v==null){el.style.opacity=.3;return}el.style.opacity=1;
@@ -676,15 +679,15 @@ const tickSet=(el,k,ci=st.me)=>{const R=baseRange(k),v=val(ci,k),[rg,vl,mdn]=el.
 const kfoot=(k,ci=st.me)=>{const R=baseRange(k),rg=rankG(ci,k);return`<span>میانهٔ ${baseName()} <b>${R?fv(k,R.md):'—'}</b></span><span>رتبه در گروه <b>${rg?fa(rg.r)+' از '+fa(rg.n):'—'}</b></span>`};
 
 const VR={};
-VR.overview=()=>{const ci=st.me,c=CO[ci],M=c.M[4],h=hund(ci),key=ci+'|'+ver;
+VR.overview=()=>{const ci=st.me,c=CO[ci],M=c.M[Y],h=hund(ci),key=ci+'|'+ver+'|'+Y;
  setHead(c.name,esc([`گروه ${GROUP}`,`صد شرکت ${HN[h-1]}`,c.hold?'هولدینگ':'غیرهولدینگ',`کارخانه در ${c.prov}`,c.listed?'بورسی':'غیربورسی'].join('، ')));
  const ks=$('#k-s');$('.k-v b',ks).textContent=fa(M.s);$('.k-v b',ks).dataset.tip=`≈ ${hamt(M.s)} همت`;$('.k-d',ks).innerHTML=delta('s');
- mini($('.k-c',ks),key,(W,H)=>miniBars(W,H,c.M.map(m=>m.s),c.M.map((m,j)=>`${YR[j]}: ${fa(m.s)} میلیارد ریال`),YR));
+ mini($('.k-c',ks),key,(W,H)=>miniBars(W,H,c.M.map(m=>m.s),c.M.map((m,j)=>`${YR[j]}: ${fa(m.s)} میلیارد ریال`),YR,Y));
  const kp=$('#k-p');$('.k-v b',kp).textContent=fa(M.pbt);$('.k-v b',kp).classList.toggle('neg',M.pbt<0);$('.k-v b',kp).dataset.tip=`بازده فروش ${fa(M.ros,1)}٪`;$('.k-d',kp).innerHTML=delta('pbt');
  mini($('.k-c',kp),key,(W,H)=>miniLine(W,H,c.M.map(m=>m.pbt),c.M.map((m,j)=>`${YR[j]}: ${fa(m.pbt)} میلیارد ریال`),'var(--up)'));
  const kr=$('#k-r');$('.k-v b',kr).textContent=fv('roe',M.roe);$('.k-d',kr).innerHTML=delta('roe');tickSet($('.tick',kr),'roe');$('.k-f',kr).innerHTML=kfoot('roe');
- const kk=$('#k-k'),d=c.rk[3]-c.rk[4];$('.k-v b',kk).textContent=fa(c.rk[4]);$('#kHund').textContent=`صد شرکت ${HN[h-1]}`;
- $('.k-d',kk).innerHTML=d?`<span class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${fa(Math.abs(d))} پله</span><span>از ۱۴۰۲</span>`:'<span>بدون تغییر از ۱۴۰۲</span>';
+ const kk=$('#k-k'),d=c.rk[Y-1]-c.rk[Y];$('.k-v b',kk).textContent=fa(c.rk[Y]);$('#kHund').textContent=`صد شرکت ${HN[h-1]}`;
+ $('.k-d',kk).innerHTML=d?`<span class="${d>0?'up':'dn'}">${d>0?'↑':'↓'} ${fa(Math.abs(d))} پله</span><span>از ${YR[Y-1]}</span>`:`<span>بدون تغییر از ${YR[Y-1]}</span>`;
  $('#kCap').textContent=`رتبه در صد شرکت ${HN[h-1]}`;
  const L3=[['vad','ارزش افزوده'],['pbt','سودآوری'],['ex','صادرات']].map(([k,n])=>({k,n,R:rankH(ci,k)})),best=L3.reduce((a,b)=>b.R&&(!a.R||b.R.r<a.R.r)?b:a,L3[0]);
  $('#kR3').innerHTML=L3.map(x=>`<div class="rkc${x===best?' best':''}" data-tip="${x.n}: رتبه ${x.R?fa(x.R.r)+' از '+fa(x.R.n):'—'}"><span>${x.n}</span><b>${x.R?fa(x.R.r):'—'}</b></div>`).join('');
@@ -717,8 +720,8 @@ const mdDet=()=>{const k=st.sel,I=IX[k],box=$('#mdDet');if(!I){box.innerHTML='';
  box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">جزئیات شاخص</span><h3>${I.n}${ok(pc)&&I.dir?`<span class="wp${warn?' warn':''}">${warn?'زیر میانه':'بالای میانه'}</span>`:''}</h3></div>
   <div class="dcol"><span class="cap">خانواده</span><b>${FAMN[I.f]}</b></div>
   <div class="dcol"><span class="cap">رقیب</span><span class="who">${avatar(st.peer,34)}<span><b>${N(st.peer)}</b><small>${fv(k,pv)} ${esc(fu(k))}</small></span></span></div></div>
-  <div class="det-cards"><div class="glass"><span class="cap">۱۴۰۳</span><b${ng(v)}>${fv(k,v)}</b><small>${c?dlt(k,c)+' از ۱۴۰۲':esc(fu(k))||'&nbsp;'}</small></div>
-  <div class="glass"><span class="cap">۱۴۰۲</span><b${ng(val(ci,k,3))}>${fv(k,val(ci,k,3))}</b><small>${esc(fu(k))||'&nbsp;'}</small></div>
+  <div class="det-cards"><div class="glass"><span class="cap">${YR[Y]}</span><b${ng(v)}>${fv(k,v)}</b><small>${c?dlt(k,c)+' از '+YR[Y-1]:esc(fu(k))||'&nbsp;'}</small></div>
+  <div class="glass"><span class="cap">${YR[Y-1]}</span><b${ng(val(ci,k,Y-1))}>${fv(k,val(ci,k,Y-1))}</b><small>${esc(fu(k))||'&nbsp;'}</small></div>
   <div class="glass"><span class="cap">میانهٔ ${baseName()}</span><b>${R?fv(k,R.md):'—'}</b><small>${R?fv(k,R.lo)+' تا '+fv(k,R.hi):'&nbsp;'}</small></div>
   <div class="glass dash"><span class="cap">روند پنج‌ساله</span><div class="dspark"></div></div></div>
   <div class="det-foot"><div><span class="cap">رتبه در صد شرکت ${HN[hund(ci)-1]}</span><b>${rh?fa(rh.r):'—'} <small>${rh?'از '+fa(rh.n):''}</small></b></div>
@@ -750,14 +753,14 @@ const peerSide=()=>{const k=st.psort,dir=IX[k].dir;
  const all=CO.map((c,i)=>({i,v:val(i,k)})).filter(x=>ok(x.v)).sort((a,b)=>dir<0?a.v-b.v:b.v-a.v);all.forEach((x,j)=>{x.r=j+1});
  const top=all.filter(x=>x.i!==st.me).slice(0,6),mine=all.find(x=>x.i===st.me);
  if(!top.some(x=>x.i===st.cmp))st.cmp=top.some(x=>x.i===st.peer)?st.peer:(top[0]?top[0].i:st.peer);
- const row=(x,me)=>`<button class="mrow prow${me?' mine':''}" ${me?'disabled':`data-cmp="${x.i}" role="option" aria-selected="${st.cmp===x.i}"`}><span class="rkb">${fa(x.r)}</span>${avatar(x.i,40)}<span class="mt"><b>${N(x.i)}</b><small>رتبهٔ ${fa(CO[x.i].rk[4])} در ۵۰۰، ${esc(CO[x.i].prov)}</small></span>${me?'<span class="mp">شما</span>':x.i===st.peer?'<span class="mp">رقیب</span>':''}${mvHTML(k,x.v)}</button>`;
+ const row=(x,me)=>`<button class="mrow prow${me?' mine':''}" ${me?'disabled':`data-cmp="${x.i}" role="option" aria-selected="${st.cmp===x.i}"`}><span class="rkb">${fa(x.r)}</span>${avatar(x.i,40)}<span class="mt"><b>${N(x.i)}</b><small>رتبهٔ ${fa(CO[x.i].rk[Y])} در ۵۰۰، ${esc(CO[x.i].prov)}</small></span>${me?'<span class="mp">شما</span>':x.i===st.peer?'<span class="mp">رقیب</span>':''}${mvHTML(k,x.v)}</button>`;
  const L=$('#mdList');L.className='md-list nolim';L.setAttribute('role','listbox');
  L.innerHTML=top.map(x=>row(x,false)).join('')+(mine?`<div class="msep">جایگاه شما</div>${row(mine,true)}`:'')};
 const H2H=['s','g','ros','roa','roe','tfp','exr','dr'];
 const h2hCard=()=>{const ci=st.me,pj=st.cmp,box=$('#mdDet');if(pj==null||!CO[pj]||pj===ci){box.innerHTML='';return}
  const rows=H2H.map(k=>{const a=val(ci,k),b=val(pj,k),dir=IX[k].dir,better=ok(a)&&ok(b)&&a!==b?(dir<0?a<b:a>b):null,mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1;return{k,a,b,better,wa:Math.abs(a||0)/mx*100,wb:Math.abs(b||0)/mx*100}});
  const wins=rows.filter(r=>r.better===true).length,tot=rows.filter(r=>r.better!=null).length,isPeer=pj===st.peer,ng=(k,x)=>lossCls(k,x)?' class="neg"':'';
- box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">مقایسهٔ رودررو</span><h3>${N(pj)}</h3></div><div class="dcol"><span class="cap">برتری شما</span><b>${fa(wins)} از ${fa(tot)} شاخص</b></div><div class="dcol"><span class="cap">رتبه در ۵۰۰ شرکت</span><b>${fa(CO[ci].rk[4])} و ${fa(CO[pj].rk[4])}</b></div></div>
+ box.innerHTML=`<div class="det swap"><div class="det-top"><div class="dt-main"><span class="cap">مقایسهٔ رودررو</span><h3>${N(pj)}</h3></div><div class="dcol"><span class="cap">برتری شما</span><b>${fa(wins)} از ${fa(tot)} شاخص</b></div><div class="dcol"><span class="cap">رتبه در ۵۰۰ شرکت</span><b>${fa(CO[ci].rk[Y])} و ${fa(CO[pj].rk[Y])}</b></div></div>
   <div class="h2h"><div class="h2r h2hh"><span></span><span>${avatar(ci,24)}شما</span><span>${avatar(pj,24)}${N(pj)}</span></div>${rows.map(r=>`<div class="h2r"><span class="hn">${IX[r.k].n}</span><span class="hv${r.better===true?' win':''}"><b${ng(r.k,r.a)}>${fv(r.k,r.a)}</b><i style="width:${r.wa.toFixed(1)}%"></i></span><span class="hv p${r.better===false?' win':''}"><b${ng(r.k,r.b)}>${fv(r.k,r.b)}</b><i style="width:${r.wb.toFixed(1)}%"></i></span></div>`).join('')}</div>
   <div class="det-foot"><div class="det-act" style="grid-column:1/-1;justify-content:flex-end"><button class="cbtn" data-tip="هشت شاخص کلیدی از خانواده‌های IMI-100؛ در نسبت بدهی کمتر بهتر است" aria-label="راهنما">${ico('info',18)}</button><button class="wbtn" data-setpeer="${pj}"${isPeer?' disabled':''}>${isPeer?'رقیب فعلی':'انتخاب به‌عنوان رقیب'}</button></div></div></div>`};
 const SIM=[{k:'ds',n:'فروش',min:-30,max:100,step:1},{k:'dm',n:'حاشیهٔ سود',min:-15,max:15,step:.5,pp:1},{k:'da',n:'گردش دارایی',min:-30,max:50,step:1},{k:'dx',n:'صادرات',min:-50,max:200,step:5}];
@@ -802,29 +805,29 @@ const setBul=(el,k)=>{const R=baseRange(k),v=val(st.me,k),pv=val(st.peer,k);if(!
  dp.style.opacity=pv==null?0:1;if(pv!=null)dp.style.insetInlineStart=P(pv)+'%';dm.style.insetInlineStart=P(v)+'%';
  dm.dataset.tip=`${CO[st.me].name}: ${fv(k,v)} ${fu(k)}`;dp.dataset.tip=pv==null?'':`${CO[st.peer].name}: ${fv(k,pv)} ${fu(k)}`;mdn.dataset.tip=`میانهٔ ${baseName()}: ${fv(k,R.md)}`};
 VR.scorecard=()=>{const ci=st.me;
- if(!scBuilt){let h='<thead><tr><th>شاخص</th><th>۱۴۰۳</th><th>۱۴۰۲</th><th>تغییر</th><th>رتبه در صد شرکت</th><th>رتبه در گروه</th><th>جایگاه</th></tr></thead><tbody>';
+ if(!scBuilt){let h='<thead><tr><th>شاخص</th><th>'+YR[Y]+'</th><th>'+YR[Y-1]+'</th><th>تغییر</th><th>رتبه در صد شرکت</th><th>رتبه در گروه</th><th>جایگاه</th></tr></thead><tbody>';
   FAM.forEach(([f,fn])=>{h+=`<tr class="fam" data-f="${f}"><td colspan="7">${fn}</td></tr>`;IND.filter(I=>I.f===f).forEach(I=>{h+=`<tr class="row" data-k="${I.k}" data-f="${f}" tabindex="0"><td class="nm">${I.n}<small>${I.u==='٪'?'درصد':I.u||'نسبت'}</small></td><td class="num v3"></td><td class="v2"></td><td class="cg"></td><td class="rh"></td><td class="rgp"></td><td>${bulHTML}</td></tr>`})});
   $('#scT').innerHTML=h+'</tbody>';scBuilt=true}
  let above=0,tot=0;
- $$('#scT tr.row').forEach(tr=>{const k=tr.dataset.k,I=IX[k],rh=rankH(ci,k),rh0=rankH(ci,k,3),rg=rankG(ci,k),p=pct(ci,k);
-  $('.v3',tr).textContent=fv(k,val(ci,k));$('.v2',tr).textContent=fv(k,val(ci,k,3));$('.v3',tr).classList.toggle('neg',!!lossCls(k,val(ci,k)));$('.v2',tr).classList.toggle('neg',!!lossCls(k,val(ci,k,3)));$('.cg',tr).innerHTML=pillChg(k,ci);
+ $$('#scT tr.row').forEach(tr=>{const k=tr.dataset.k,I=IX[k],rh=rankH(ci,k),rh0=rankH(ci,k,Y-1),rg=rankG(ci,k),p=pct(ci,k);
+  $('.v3',tr).textContent=fv(k,val(ci,k));$('.v2',tr).textContent=fv(k,val(ci,k,Y-1));$('.v3',tr).classList.toggle('neg',!!lossCls(k,val(ci,k)));$('.v2',tr).classList.toggle('neg',!!lossCls(k,val(ci,k,Y-1)));$('.cg',tr).innerHTML=pillChg(k,ci);
   $('.rh',tr).innerHTML=rh?`<span class="rk"><b>${fa(rh.r)}</b>${rh0?rkDelta(rh0.r-rh.r):''}</span>`:'—';
   $('.rgp',tr).textContent=rg?`${fa(rg.r)} از ${fa(rg.n)}`:'—';setBul($('.bul',tr),k);if(I.dir&&ok(p)){tot++;if(p>.5)above++}
   tr.hidden=!((st.fam==='all'||I.f===st.fam)&&(!st.q||norm(I.n).includes(norm(st.q))))});
  $$('#scT tr.fam').forEach(tr=>{tr.hidden=!$$(`#scT tr.row[data-f="${tr.dataset.f}"]`).some(r=>!r.hidden)});
  setHead('کارنامهٔ ۳۳ شاخص',`${N(ci)}، ${fa(above)} از ${fa(tot)} شاخص بالای میانهٔ ${baseName()}`);updFilters()};
 
-const groupAgg=()=>{const s=x=>CO.reduce((a,c)=>a+c.M[4][x],0),S=s('s'),P=s('pbt'),As=s('assets'),E=s('eq');return{ros:P/S*100,at:S/As,roa:P/As*100,er:E/As*100,roe:P/E*100}};
+const groupAgg=()=>{const s=x=>CO.reduce((a,c)=>a+c.M[Y][x],0),S=s('s'),P=s('pbt'),As=s('assets'),E=s('eq');return{ros:P/S*100,at:S/As,roa:P/As*100,er:E/As*100,roe:P/E*100}};
 const DPK=[['ros','بازده فروش','٪',1],['at','گردش دارایی','',2],['roa','بازده دارایی','٪',1],['er','نسبت مالکانه','٪',1],['roe','بازده ارزش ویژه','٪',1]],DPO=['×','=','÷','='];
-VR.profit=()=>{const ci=st.me,M=CO[ci].M[4],G=groupAgg(),P=CO[st.peer].M[4];
+VR.profit=()=>{const ci=st.me,M=CO[ci].M[Y],G=groupAgg(),P=CO[st.peer].M[Y];
  setHead('سودآوری و عملکرد',`${N(ci)}، تجزیهٔ دوپونت`);
  const f=(x,u,d)=>fa(x,d)+u;
  $('#dps').innerHTML=DPK.map(([k,n,u,d],i)=>`${i?`<span class="dpo" aria-hidden="true">${DPO[i-1]}</span>`:''}<div class="dpc${k==='roe'?' res':''}"><span class="l">${n}</span><b>${f(M[k],u,d)}</b><small>کل گروه ${f(G[k],u,d)}</small><small>رقیب ${f(P[k],u,d)}</small></div>`).join('');
- const maxS=Math.max(...CO.map(c=>c.M[4].s)),pts=CO.map((c,i)=>({n:c.name,x:c.M[4].at,y:c.M[4].ros,hl:hl(i),s:c.M[4].s})),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ const maxS=Math.max(...CO.map(c=>c.M[Y].s)),pts=CO.map((c,i)=>({n:c.name,x:c.M[Y].at,y:c.M[Y].ros,hl:hl(i),s:c.M[Y].s})),xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
  const x0=Math.max(0,Math.floor((Math.min(...xs)-.1)*10)/10),x1=Math.ceil((Math.max(...xs)+.12)*10)/10,y0=Math.max(0,Math.floor((Math.min(...ys)-5)/5)*5),y1=Math.ceil((Math.max(...ys)+6)/5)*5;
  const iso=[15,20,25,30,40].map(R=>({label:fa(R)+'٪',data:Array.from({length:61},(_,j)=>{const x=x0+(x1-x0)*j/60;return[+x.toFixed(4),+(R/x).toFixed(3)]}).filter(p=>p[1]>=y0&&p[1]<=y1)})).filter(l=>l.data.length>1);
  scatter('c-dupont',pts,{xmin:x0,xmax:x1,ymin:y0,ymax:y1,size:p=>12+18*Math.sqrt(p.s/maxS),xfmt:v=>fa(v,1),yfmt:v=>fa(v)+'٪',lines:iso,tip:d=>`<b>${esc(d.name)}</b><br>بازده فروش ${fa(d.value[1],1)}٪<br>گردش دارایی ${fa(d.value[0],2)}<br>بازده دارایی ${fa(d.value[0]*d.value[1],1)}٪`});
- hbar('c-roe',CO.map((c,i)=>({n:c.name,v:c.M[4].roe,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:G.roe,markLabel:`کل گروه ${fa(G.roe,1)}٪`});
+ hbar('c-roe',CO.map((c,i)=>({n:c.name,v:c.M[Y].roe,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:G.roe,markLabel:`کل گروه ${fa(G.roe,1)}٪`});
  sankey(CO[ci])};
 
 const SK={prev:null,tok:0};
@@ -845,31 +848,31 @@ const drawSk=v=>{const box=$('#sk'),svg=$('svg',box),W=box.clientWidth,H=box.cli
  card(x1+nw+10,vy+vh/2,v.vad/v.s*100,'ارزش افزوده',v.vad);card(x1+nw+10,my+mh/2,mat/v.s*100,'مواد و خدمات',mat);
  parts.forEach(p=>card(x2-10-cw,p.y+p.h/2,p.v/v.s*100,nar&&p.key==='P'?'سود':p.n,p.v));if(W>=860)card(x0-10-cw,y0+v.s*k/2,100,'فروش',v.s);
  $('.nls',box).innerHTML=[[W,'فروش'],[x1+nw,'ارزش افزوده و مواد'],[x2+nw,'توزیع ارزش افزوده']].map(([x,t])=>`<span class="colh" style="right:${(W-x).toFixed(1)}px">${t}</span>`).join('')+L.join('')};
-const sankey=c=>{const M=c.M[4],t={s:M.s,vad:M.vad,L:M.L,K:M.K,P:Math.max(0,M.pbt)},from=SK.prev;SK.prev=t;const box=$('#sk');
+const sankey=c=>{const M=c.M[Y],t={s:M.s,vad:M.vad,L:M.L,K:M.K,P:Math.max(0,M.pbt)},from=SK.prev;SK.prev=t;const box=$('#sk');
  if(replay){box.classList.remove('in');void box.offsetWidth;box.classList.add('in')}
  if(!from||RM||replay){drawSk(t);return}const tok=++SK.tok;tween(700,e=>{if(tok!==SK.tok)return;const v={};for(const x in t)v[x]=from[x]+(t[x]-from[x])*e;drawSk(v)})};
 new ResizeObserver(()=>drawSk(SK.prev)).observe($('#sk'));
 
 const tileHTML=(id,label,icon)=>`<article class="card kpi" id="${id}"><div class="k-h"><span class="k-l">${label}</span><span class="k-ic">${ico(icon,18)}</span></div><div class="k-v"><b></b><span class="u"></span></div><div class="k-d"></div><div class="tick"><span class="rg"></span><span class="vl"></span><span class="md"></span></div><div class="k-f"></div></article>`;
 const GK=[['g','رشد فروش','trend'],['empg','رشد اشتغال','users'],['tfp','بهره‌وری کل عوامل','zap'],['lp','بهره‌وری نیروی انسانی','award']];
-VR.growth=()=>{const ci=st.me,c=CO[ci],M=c.M[4],h=hund(ci);
+VR.growth=()=>{const ci=st.me,c=CO[ci],M=c.M[Y],h=hund(ci);
  setHead('رشد و بهره‌وری',`${N(ci)}، تورم ۱۴۰۳ ${fa(INF,1)}٪`);
  const box=$('#gK');if(!box.children.length)box.innerHTML=GK.map(([k,n,i])=>tileHTML('gk-'+k,n,i)).join('');
  GK.forEach(([k])=>{const el=$('#gk-'+k);$('.k-v b',el).textContent=fv(k,val(ci,k));$('.k-v .u',el).textContent=fu(k);$('.k-d',el).innerHTML=delta(k);tickSet($('.tick',el),k);$('.k-f',el).innerHTML=kfoot(k)});
  const gt=$('#gk-g .tick');let mk=$('.mk',gt);if(!mk){mk=document.createElement('span');mk.className='mk';gt.appendChild(mk)}const Rg=baseRange('g'),glo=Math.min(0,Rg.lo,M.g),ghi=Math.max(Rg.hi,M.g)*1.1;mk.style.insetInlineStart=cl((INF-glo)/(ghi-glo)*100,0,100)+'%';mk.dataset.tip=`تورم ۱۴۰۳: ${fa(INF,1)}٪`;
  const t=ch('c-szt');if(t){const C=pal();t.setOption({...A(),tooltip:{...TT(C),trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:rgba(C.acc,.06)}},formatter:ps=>`<b>${ps[0].axisValue}</b>`+ps.map(p=>`<br>${p.marker}${p.seriesName}: ${fa(p.value,1)} همت`).join('')},
   grid:{left:6,right:8,top:20,bottom:4,containLabel:true},xAxis:{type:'category',data:YR,...AX(C)},yAxis:{type:'value',...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)}},
-  series:[{id:'s',name:'فروش',type:'bar',barWidth:'42%',data:c.M.map((m,j)=>({value:+(m.s/1e4).toFixed(2),itemStyle:{color:j===4?C.acc:C.t2,borderRadius:[8,8,4,4]}}))},
+  series:[{id:'s',name:'فروش',type:'bar',barWidth:'42%',data:c.M.map((m,j)=>({value:+(m.s/1e4).toFixed(2),itemStyle:{color:j===Y?C.acc:C.t2,borderRadius:[8,8,4,4]}}))},
    {id:'v',name:'ارزش افزوده',type:'line',data:c.M.map(m=>+(m.vad/1e4).toFixed(2)),smooth:.3,symbol:'circle',symbolSize:8,z:5,lineStyle:{color:C.t1,width:2.4},itemStyle:{color:C.card,borderColor:C.t1,borderWidth:2}}]},{replaceMerge:['series']})}
- hbar('c-gi',CO.map((x,i)=>({n:x.name,v:x.M[4].g,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:INF,markLabel:`تورم ${fa(INF,1)}٪`});
- const va=ch('c-va');if(va){const C=pal(),rows=CO.map((x,i)=>({n:x.name,i,P:x.M[4].pbt/x.M[4].vad*100,L:x.M[4].L/x.M[4].vad*100,K:x.M[4].K/x.M[4].vad*100,t:x.M[4].tfp})).sort((a,b)=>b.t-a.t);
+ hbar('c-gi',CO.map((x,i)=>({n:x.name,v:x.M[Y].g,hl:hl(i)})),{negRed:1,fmt:v=>fa(v,1)+'٪',mark:INF,markLabel:`تورم ${fa(INF,1)}٪`});
+ const va=ch('c-va');if(va){const C=pal(),rows=CO.map((x,i)=>({n:x.name,i,P:x.M[Y].pbt/x.M[Y].vad*100,L:x.M[Y].L/x.M[Y].vad*100,K:x.M[Y].K/x.M[Y].vad*100,t:x.M[Y].tfp})).sort((a,b)=>b.t-a.t);
   const sr=(id,n,key,col,rad)=>({id,name:n,type:'bar',stack:'v',barWidth:14,data:rows.map(r=>+r[key].toFixed(2)),itemStyle:{color:col,borderColor:C.card,borderWidth:1,borderRadius:rad},emphasis:{focus:'series'}});
   va.setOption({...A(),tooltip:{...TT(C),trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:rgba(C.acc,.06)}},formatter:ps=>{const r=rows[ps[0].dataIndex];return`<b>${esc(r.n)}</b>`+ps.map(p=>`<br>${p.marker}${p.seriesName}: ${fa(p.value,1)}٪`).join('')+`<br>بهره‌وری کل عوامل: ${fa(r.t,2)}`}},
    grid:{left:6,right:6,top:6,bottom:4,containLabel:true},xAxis:{type:'value',inverse:true,max:100,show:false},
    yAxis:{type:'category',position:'right',inverse:true,data:rows.map(r=>r.n),axisLine:{show:false},axisTick:{show:false},axisLabel:{...AXL(C),color:C.ink2,margin:12,formatter:(n,j)=>rows[j]&&rows[j].i===st.me?`{m|${n}}`:rows[j]&&rows[j].i===st.peer?`{p|${n}}`:n,rich:RICH(C)}},
    series:[sr('P','سود','P',C.up,[0,7,7,0]),sr('L','نیروی انسانی','L',C.t1,0),sr('K','سرمایه','K',C.t2,[7,0,0,7])]},{replaceMerge:['series']})}
- const r=c.rk[4],lo=(h-1)*100;$('#ladT').textContent=`رتبهٔ ${fa(r-lo)} در صد شرکت ${HN[h-1]}`;
- const la=ch('c-lad');if(la){const C=pal(),arr=S03.slice(lo,lo+100).map(v=>({v,me:0}));arr.splice(cl(r-1-lo,0,arr.length),0,{v:M.s,me:1});
+ const r=c.rk[4],lh=cl(Math.ceil(r/100),1,5),lo=(lh-1)*100;$('#ladT').textContent=`رتبهٔ ${fa(r-lo)} در صد شرکت ${HN[lh-1]}، ۱۴۰۳`;
+ const la=ch('c-lad');if(la){const C=pal(),arr=S03.slice(lo,lo+100).map(v=>({v,me:0}));arr.splice(cl(r-1-lo,0,arr.length),0,{v:c.M[4].s,me:1});
   la.setOption({...A(),tooltip:{...TT(C),trigger:'item',formatter:p=>`<b>${p.data.me?N(ci):'رتبهٔ '+fa(lo+p.dataIndex+1)}</b><br>${p.data.me?'رتبهٔ '+fa(lo+p.dataIndex+1)+'، ':''}${fa(p.value,1)} همت`},
    grid:{left:6,right:6,top:34,bottom:4,containLabel:true},xAxis:{type:'category',inverse:true,data:arr.map((_,j)=>fa(lo+j+1)),...AX(C),axisLabel:{...AXL(C),interval:19}},yAxis:{type:'log',...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)}},
    series:[{id:'b',type:'bar',barCategoryGap:'25%',data:arr.map(x=>({value:+(x.v/1e4).toFixed(2),me:x.me,itemStyle:{color:x.me?C.acc:C.t2,borderRadius:[2,2,0,0]},label:x.me?{show:true,position:'top',distance:6,formatter:'شما',color:'#fff',backgroundColor:C.acc,padding:[4,9],borderRadius:8,fontFamily:FF,fontSize:13,fontWeight:600}:undefined}))}]},{replaceMerge:['series']})}};
@@ -886,7 +889,7 @@ VR.group=()=>{const g=G33.find(x=>x.n===GROUP),rk=k=>1+G33.filter(x=>ok(x[k])&&x
  const xk=m[0],yk=m[1],XN={g:'رشد فروش',ros:'بازده فروش',tfp:'بهره‌وری کل عوامل'}[xk],YN={roa:'بازده دارایی',roe:'بازده ارزش ویژه',lp:'بهره‌وری نیروی انسانی'}[yk],pc=xk!=='tfp';
  const maxS=Math.max(...G33.map(x=>x.s)),pts=G33.filter(x=>ok(x[xk])&&ok(x[yk])).map(x=>({n:x.n,x:x[xk],y:x[yk],s:x.s,hl:x.n===GROUP?'me':'',neg:x[yk]<0||(xk!=='tfp'&&x[xk]<0)}));
  scatter('c-g33',pts,{size:p=>8+22*Math.sqrt(p.s/maxS),xfmt:v=>fa(v)+(pc?'٪':''),yfmt:v=>fa(v)+(pc?'٪':''),marks:xk==='g'?[{name:`تورم ${fa(INF,1)}٪`,xAxis:INF}]:null,tip:d=>`<b>${esc(d.name)}</b><br>${XN}: ${fa(d.value[0],pc?1:2)}${pc?'٪':''}<br>${YN}: ${fa(d.value[1],pc?1:2)}${pc?'٪':''}`});
- const s=CO.map(x=>({n:x.name,v:x.M[4].s})).sort((a,b)=>b.v-a.v),T=s.reduce((a,b)=>a+b.v,0);let cum=0;const cs=s.map(x=>(cum+=x.v)/T*100),k80=cs.findIndex(v=>v>=80)+1;
+ const s=CO.map(x=>({n:x.name,v:x.M[Y].s})).sort((a,b)=>b.v-a.v),T=s.reduce((a,b)=>a+b.v,0);let cum=0;const cs=s.map(x=>(cum+=x.v)/T*100),k80=cs.findIndex(v=>v>=80)+1;
  $('#parT').textContent=`${fa(k80)} شرکت، ${fa(cs[k80-1],0)}٪ فروش گروه`;
  const pc2=ch('c-par');if(pc2){const C=pal();pc2.setOption({...A(),tooltip:{...TT(C),trigger:'axis',formatter:ps=>{const j=ps[0].dataIndex;return`<b>${fa(j+1)} شرکت بزرگ‌تر</b><br>${fa(cs[j],1)}٪ فروش گروه`}},
   grid:{left:6,right:14,top:12,bottom:4,containLabel:true},xAxis:{type:'category',data:s.map((_,j)=>fa(j+1)),boundaryGap:false,...AX(C),splitLine:{show:false}},yAxis:{type:'value',min:0,max:100,interval:50,...AX(C),axisLabel:{...AXL(C),formatter:v=>fa(v)+'٪'}},
@@ -899,9 +902,9 @@ const strip=k=>{const a=CO.map((c,j)=>({j,v:val(j,k)})).filter(x=>ok(x.v));if(!a
  return'<span class="tr"></span>'+ord.map(x=>`<span class="d ${x.j===st.me?'m':x.j===st.peer?'p':''}" style="inset-inline-start:${P(x.v).toFixed(1)}%" data-tip="${N(x.j)}: ${fv(k,x.v)} ${esc(fu(k))}"></span>`).join('')+[[st.me,'m'],[st.peer,'p']].map(([j,c])=>ok(val(j,k))?`<span class="nmk ${c}" style="inset-inline-start:${P(val(j,k)).toFixed(1)}%">${N(j)}</span>`:'').join('')};
 const distBar=(a,v,k)=>{const n=a.length,q=t=>a[Math.round(t*(n-1))],p5=q(.05),p25=q(.25),p50=q(.5),p75=q(.75),p95=q(.95),lo=Math.min(p5,ok(v)?v:p5),hi=Math.max(p95,ok(v)?v:p95),d=hi-lo||1,dir=IX[k].dir,P=x=>{const t=4+(x-lo)/d*92;return dir<0?100-t:t},L=(x,y)=>`inset-inline-start:${Math.min(P(x),P(y)).toFixed(1)}%;width:${Math.abs(P(y)-P(x)).toFixed(1)}%`;
  return`<div class="dtr"><span class="w" style="${L(p5,p95)}"></span><span class="bx" style="${L(p25,p75)}" data-tip="نیمهٔ میانی: ${fv(k,p25)} تا ${fv(k,p75)}"></span><span class="ml" style="inset-inline-start:${P(p50).toFixed(1)}%" data-tip="میانه: ${fv(k,p50)}"></span>${ok(v)?`<span class="mk" style="inset-inline-start:${P(v).toFixed(1)}%" data-tip="${N(st.me)}: ${fv(k,v)}"></span>`:''}</div><div class="dlab"><span>صدک ۵: ${fv(k,p5)}</span><span>میانه: ${fv(k,p50)}</span><span>صدک ۹۵: ${fv(k,p95)}</span></div>`};
-const renderDrawer=()=>{const k=st.ind;if(!k)return;const ci=st.me,I=IX[k],v=val(ci,k),rh=rankH(ci,k),rh0=rankH(ci,k,3),rg=rankG(ci,k),pa=pctA(ci,k),pg=pctG(ci,k),D=k==='s'?{a:S03s,src:'v1'}:dist(k,'all',4);
+const renderDrawer=()=>{const k=st.ind;if(!k)return;const ci=st.me,I=IX[k],v=val(ci,k),rh=rankH(ci,k),rh0=rankH(ci,k,Y-1),rg=rankG(ci,k),pa=pctA(ci,k),pg=pctG(ci,k),D=k==='s'?{a:SD(Y),src:'v1'}:dist(k,'all',Y);
  $('#dwF').textContent=FAMN[I.f];$('#dwT').textContent=I.n;$('#dwD').textContent=I.def;
- $('#dwK').innerHTML=[['۱۴۰۳',`${fv(k,v)} <small>${esc(fu(k))}</small>`],['تغییر از ۱۴۰۲',pillChg(k,ci)],[`رتبه در صد شرکت ${HN[hund(ci)-1]}`,rh?`${fa(rh.r)} ${rh0?rkDelta(rh0.r-rh.r):''}`:'—'],['رتبه در گروه',rg?`${fa(rg.r)} از ${fa(rg.n)}`:'—'],['صدک در گروه',ok(pg)?fa(pg*100,0):'—'],['صدک در ۵۰۰ شرکت',ok(pa)?fa(pa*100,0):'—']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('#dwK').innerHTML=[[YR[Y],`${fv(k,v)} <small>${esc(fu(k))}</small>`],['تغییر از '+YR[Y-1],pillChg(k,ci)],[`رتبه در صد شرکت ${HN[hund(ci)-1]}`,rh?`${fa(rh.r)} ${rh0?rkDelta(rh0.r-rh.r):''}`:'—'],['رتبه در گروه',rg?`${fa(rg.r)} از ${fa(rg.n)}`:'—'],['صدک در گروه',ok(pg)?fa(pg*100,0):'—'],['صدک در ۵۰۰ شرکت',ok(pa)?fa(pa*100,0):'—']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  lines('c-dw',[{n:'میانهٔ گروه',v:YR.map((_,y)=>med(CO.map(c=>c.M[y][k]))),col:'g2',dash:true},{n:CO[st.peer].name,v:CO[st.peer].M.map(m=>m[k]),col:'g2'},{n:CO[ci].name,v:CO[ci].M.map(m=>m[k]),col:'acc',area:true}],{fmt:x=>fv(k,x)});
  $('#dwStrip').innerHTML=strip(k);$('#dwDist').innerHTML=D?distBar(D.a,v,k):'<p class="dwd">توزیع این شاخص در جدول‌های گزارش نبود.</p>';
  $('#dwSrc').textContent=D?(D.src==='g33'?'توزیع: ۳۳ گروه صنعتی جلد دوم (ارقام واقعی)؛ سمت چپ بهتر':'توزیع: جدول‌های جلد اول (ارقام واقعی ۵۰۰ شرکت)؛ سمت چپ بهتر'):''};
@@ -915,7 +918,7 @@ const closeMenu=()=>{menu.classList.remove('on');if(menuFor)menuFor.setAttribute
 const openMenu=(anchor,html,pick,w=320)=>{if(menuFor===anchor){closeMenu();return}closeMenu();menu.innerHTML=html;menuPick=pick;menuFor=anchor;anchor.setAttribute('aria-expanded','true');menu.style.width=w+'px';const r=anchor.getBoundingClientRect(),mw=Math.min(w,innerWidth-16);menu.style.left=cl(r.right-mw,8,innerWidth-mw-8)+'px';menu.style.top=(r.bottom+8)+'px';menu.classList.add('on');
  const q=$('input',menu);if(q){q.focus();q.addEventListener('input',()=>{const s=norm(q.value);$$('[data-pick]',menu).forEach(o=>{o.hidden=!!s&&!norm(o.textContent).includes(s)})})}};
 menu.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b&&menuPick){const f=menuPick;closeMenu();f(b.dataset.pick)}});
-const coList=(sel,skip,title)=>`<div class="mh">${title}</div><label class="mq">${ico('search',16)}<input placeholder="جست‌وجوی شرکت" aria-label="جست‌وجوی شرکت"></label><div role="listbox">`+CO.map((c,i)=>i===skip?'':`<button class="opt" data-pick="${i}" role="option" aria-selected="${i===sel}">${avatar(i,34)}<span class="t">${N(i)}<small>رتبهٔ ${fa(c.rk[4])}، ${esc(c.prov)}</small></span></button>`).join('')+'</div>';
+const coList=(sel,skip,title)=>`<div class="mh">${title}</div><label class="mq">${ico('search',16)}<input placeholder="جست‌وجوی شرکت" aria-label="جست‌وجوی شرکت"></label><div role="listbox">`+CO.map((c,i)=>i===skip?'':`<button class="opt" data-pick="${i}" role="option" aria-selected="${i===sel}">${avatar(i,34)}<span class="t">${N(i)}<small>رتبهٔ ${fa(c.rk[Y])}، ${esc(c.prov)}</small></span></button>`).join('')+'</div>';
 const setMe=i=>{i=+i;if(i===st.me)return;st.me=i;if(st.peer===i)st.peer=i?0:1;st.seen=false;render()};
 
 const pal$=$('#pal'),palQ=$('#palQ'),palL=$('#palL');let palSel=0,palRes=[];
@@ -937,7 +940,8 @@ const show=v=>{if(!VNAME[v])v='overview';const changed=st.view!==v;st.view=v;$$(
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 document.addEventListener('click',e=>{const t=e.target;let b;
- if(t.closest('#meBtn'))openMenu($('#meBtn'),coList(st.me,-1,'شرکت'),setMe);
+ if(t.closest('#yrBtn'))openMenu($('#yrBtn'),`<div class="mh">سال مالی</div>`+[4,3,2,1].map(y=>`<button class="opt" data-pick="${y}" role="option" aria-selected="${Y===y}"><span class="t">${YR[y]}<small>${y===4?'رتبه‌بندی ۱۴۰۴، داده‌های اصلی':'روند نمونه، رتبه با توزیع ۱۴۰۲'}</small></span></button>`).join(''),v=>{Y=+v;scBuilt=false;replay=true;render();toast(`سال مالی ${YR[Y]}`)},260);
+ else if(t.closest('#meBtn'))openMenu($('#meBtn'),coList(st.me,-1,'شرکت'),setMe);
  else if((b=t.closest('[data-dd]'))){const k=b.dataset.dd;
   if(k==='peer')openMenu(b,coList(st.peer,st.me,'رقیب'),i=>{st.peer=+i;render()});
   else if(k==='base')openMenu(b,`<div class="mh">مبنای مقایسه</div>`+[['g','گروه صنعتی','۱۱ شرکت گروه'],['a','۵۰۰ شرکت','توزیع واقعی جلد اول']].map(([v,n,s])=>`<button class="opt" data-pick="${v}" aria-selected="${st.base===v}"><span class="t">${n}<small>${s}</small></span></button>`).join(''),v=>{st.base=v;render()},280);
